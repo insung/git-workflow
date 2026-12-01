@@ -2,7 +2,7 @@
 // Issue·PR 본문이 「펼치는 절」과 길이 기준을 지키는지 검사한다.
 // 사용: node skills/git-workflow/scripts/check-body.mjs --type issue|pr <본문 파일>
 // 기준의 정본: skills/issue-create/references/issue.md, skills/pr-request/references/pr.md
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const SUMMARY_LIMIT = 400;
@@ -103,4 +103,14 @@ function main(argv) {
   return errors.length === 0 ? 0 : 1;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = main(process.argv.slice(2));
+// 설치 경로가 심볼릭 링크여도 실행되도록 실제 경로로 비교한다.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) process.exitCode = main(process.argv.slice(2));

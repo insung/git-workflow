@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { checkIssueBody, checkPrBody, SUMMARY_LIMIT, AC_LIMIT } from '../skills/git-workflow/scripts/check-body.mjs';
 
 const script = join(import.meta.dirname, '..', 'skills/git-workflow/scripts/check-body.mjs');
@@ -104,4 +104,17 @@ test('CLI exits 1 with reasons on a failing body and 0 on a passing body', t => 
   assert.equal(failed.status, 1);
   assert.match(failed.stderr, /접어야 할 절이 펼쳐져 있음: 「계획」/);
   assert.equal(spawnSync('node', [script, join(dir, 'ok.md')], { encoding: 'utf8' }).status, 2);
+});
+
+test('CLI still checks the body when it runs through a symlinked install path', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'body-check-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'bad.md'), issue({ plan: '| 단계 |\n| --- |\n| 1 |' }));
+  symlinkSync(dirname(script), join(dir, 'scripts-link'));
+  symlinkSync(script, join(dir, 'file-link.mjs'));
+  for (const linked of [join(dir, 'scripts-link', 'check-body.mjs'), join(dir, 'file-link.mjs')]) {
+    const failed = spawnSync('node', [linked, '--type', 'issue', join(dir, 'bad.md')], { encoding: 'utf8' });
+    assert.equal(failed.status, 1);
+    assert.match(failed.stderr, /접어야 할 절이 펼쳐져 있음: 「계획」/);
+  }
 });
