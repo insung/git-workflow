@@ -14,7 +14,8 @@ PR base/head 결정 전에 [프로젝트 전략 정본](../git-workflow/referenc
 3. [본문 규칙](references/pr.md#본문-작성편집-순서)과 대상의 같은 뜻 템플릿 절을 따른다. Issue 기준은 연결하고 실제 결과만 기록한다.
 4. PR에는 마일스톤을 붙이지 않는다. 저장소 기준이 PR 연결을 명시한 경우만 그 기준을 따른다. 연결 Issue의 마일스톤 이름 또는 「없음」을 PR 본문이나 보고에 한 줄로 쓴다. [단계별 확인](../git-workflow/references/milestones.md#단계별-확인)을 따른다.
 5. 기존 동일 PR·base/head·라벨·승인 범위를 확인하고 승인된 push/PR 생성만 실행한다. 본문 파일(`--body-file`)을 사용한다. 실제 URL·headRefOid·본문·Issue 참조·라벨·assignee login을 재확인한다. assignee 지정이 실패하면 PR을 지우거나 다시 만들지 않고 승인 범위에서 assignee 추가만 재시도한다. 접근 불가이면 local-pr-draft다.
-6. pr-review에 실제 담당·부모 Issue·공개 계획·base/HEAD·diff·AC 결과·근거와 독립 기준의 보관 위치를 인계한다. PR 본문이 기본 인계이며 별도 파일/댓글을 자동 생성하지 않는다. GitHub reviewer 지정·댓글 신규 게시/수정은 그 행동이 요청된 경우만 실행한다. PR 생성 승인은 댓글이나 머지 승인이 아니다.
+6. 관련 Issue가 PR base 저장소와 다른 저장소에 있으면 [다른 저장소의 Issue를 참조하는 PR](../git-workflow/references/issue-link.md#다른-저장소의-issue를-참조하는-pr)을 적용한다. 그 Issue의 「계획」에 적을 단계 한 줄과 PR 링크를 보고하고 승인 뒤 저장한다.
+7. pr-review에 실제 담당·부모 Issue·공개 계획·base/HEAD·diff·AC 결과·근거와 독립 기준의 보관 위치를 인계한다. PR 본문이 기본 인계이며 별도 파일/댓글을 자동 생성하지 않는다. GitHub reviewer 지정·댓글 신규 게시/수정은 그 행동이 요청된 경우만 실행한다. PR 생성 승인은 댓글이나 머지 승인이 아니다.
 
 ## 출력
 

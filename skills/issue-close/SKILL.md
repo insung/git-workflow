@@ -15,6 +15,7 @@ description: '“Issue #12를 닫아줘”, “머지된 PR의 Issue에 결과 �
 
 `gh issue view <Issue> --json state,stateReason,body,comments,closedByPullRequestsReferences`로 현재 상태·달성 조건·연결 PR을 조회한다.
 `closedByPullRequestsReferences`만으로 Refs를 포함한 모든 관련 PR을 찾았다고 판단하지 않는다. `gh pr list --state merged --search "<Issue번호> in:body"`로 함께 찾고, 각 PR 본문의 Issue 항목이 이 Issue를 가리키는지 확인한다. 다른 저장소의 해결 PR은 Issue의 실제 URL·연결 기록에서 대상 저장소를 확인해 그 저장소도 조회한다. 한 Issue에 머지된 PR이 여러 개일 수 있다.
+이 Issue를 참조하는 열린 PR도 찾는다. `gh api repos/<owner>/<repo>/issues/<Issue번호>/timeline --paginate`의 `cross-referenced` 이벤트에서 PR을 고르고, 같은 저장소와 다른 저장소의 PR을 모두 `gh pr view`로 조회해 state와 본문의 Issue 항목을 확인한다. Issue 항목이 이 Issue를 가리키는 PR만 센다. 단순 배경 링크는 세지 않는다. 타임라인 조회가 오류로 끝나면 열린 PR이 없다고 판단하지 않는다.
 연결 PR은 `gh pr view <PR> --json state,mergedAt,mergeCommit,baseRefName,headRefName,headRefOid,headRepository`로 실제 머지와 원격 head를 확인한다.
 PR의 AC 결과·검증·검토·배포 근거를 찾고 필요한 기존 plan·todo·handoff·review를 추가로 읽는다. 별도 파일 부재 자체는 종료 차단 사유가 아니다.
 
@@ -73,6 +74,7 @@ duplicate는 정본 Issue가 열려 있거나 같은 범위로 해결되었는�
 - 미충족 또는 미확인 AC가 있음
 - Issue 본문에 체크하지 않은 task 항목이 남아 있음
 - 해결 PR의 `state=MERGED`·merge commit을 확인하지 못함
+- Issue 항목이 이 Issue를 가리키는 열린 PR이 같은 저장소나 다른 저장소에 남아 있음. 이때 선택지는 그 PR의 머지 뒤 종료·그 PR을 새 Issue로 옮긴 뒤 종료·보류다
 - AC 결과의 근거 링크(PR·검토 결과 또는 필요한 기존 문서)가 없음
 - Issue 「전달」의 배포 뒤 확인 항목 중 미확인 또는 미충족이 있음
 - 본문 최종 갱신의 저장·조회가 미확인이거나 「진행 상황」·계획·AC·남은 조치가 확인한 사실과 불일치함
