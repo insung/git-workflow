@@ -76,12 +76,13 @@ function outsideFences(lines) {
 }
 
 // 줄 첫머리의 `<details>` 만 접힌 블록이다. 문장 안에 코드로 쓴 `<details>` 는 아니다.
-const opensBlock = line => /^\s*<details(?: open)?>/.test(line);
+const opensBlock = line => /^\s*<details[\s>]/i.test(line);
 const cut = line => (line.trim().length > 60 ? `${line.trim().slice(0, 60)}…` : line.trim());
 
 // 「진행 상황」은 지금·다음·차단 요인 세 항목만 둔다. 이력과 근거가 이 절에 쌓이지 않게 한다.
-function checkProgress(prose, errors) {
-  const lines = prose.filter(line => line.trim() !== '');
+// 코드 블록으로 붙인 로그도 세 항목 밖의 줄이므로 코드 블록 안의 줄까지 센다.
+function checkProgress(sectionLines, errors) {
+  const lines = withoutComments(sectionLines.join('\n')).split('\n').filter(line => line.trim() !== '');
   const label = line => line.match(/^- (.+?):/)?.[1];
   const extra = lines.filter(line => !PROGRESS_ITEMS.includes(label(line)));
   if (extra.length > 0) errors.push(`「진행 상황」에 세 항목(지금·다음·차단 요인) 밖의 줄이 ${extra.length}개 있음. 첫 줄: ${cut(extra[0])}`);
@@ -117,7 +118,7 @@ export function checkIssueBody(body) {
       errors.push(`양식에 없는 소절: 「${sub}」(「${name}」 절)`);
     }
     if (ISSUE_NEVER_FOLDED.includes(name) && prose.some(opensBlock)) errors.push(`펼쳐야 할 절에 접힌 블록이 있음: 「${name}」`);
-    if (name === '진행 상황') checkProgress(prose, errors);
+    if (name === '진행 상황') checkProgress(lines, errors);
     if (name === '계획') checkPlan(lines, errors);
     if (ISSUE_OPEN.includes(name)) continue;
     if (!folded(lines)) errors.push(`접어야 할 절이 펼쳐져 있음: 「${name}」`);

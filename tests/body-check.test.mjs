@@ -97,6 +97,9 @@ test('TC-02-1 progress section with lines outside the three items fails', () => 
   assert.match(errors[0], /「진행 상황」에 세 항목\(지금·다음·차단 요인\) 밖의 줄이 20개 있음/);
   const twice = checkIssueBody(issue({ progress: '- 지금: 1. 조사 (진행)\n- 지금: 2. 구현 (대기)\n- 다음: 구현 에이전트 — 구현\n- 차단 요인: 없음' }));
   assert.deepEqual(twice, ['「진행 상황」에 「지금」 항목이 둘 이상 있음']);
+  const fenced = checkIssueBody(issue({ progress: `- 지금: 12. 확인 (대기)\n- 다음: 사람 — 확인\n- 차단 요인: 없음\n\n\`\`\`text\n${history}\n\`\`\`` }));
+  assert.equal(fenced.length, 1, fenced.join('\n'));
+  assert.match(fenced[0], /밖의 줄이 22개 있음/);
 });
 
 test('TC-02-2 a section or a subsection outside the form fails and is named', () => {
@@ -116,6 +119,8 @@ test('a design section and its subsections are in the form', () => {
 test('TC-02-3 folded acceptance criteria fail', () => {
   const errors = checkIssueBody(issue({ ac: fold('달성 조건 1건', '- [ ] AC-01: 목록 화면의 응답 시간이 2초 이내인가?') }));
   assert.deepEqual(errors, ['펼쳐야 할 절에 접힌 블록이 있음: 「달성 조건」']);
+  const attr = checkIssueBody(issue({ ac: '<DETAILS class="x">\n<summary>달성 조건 1건</summary>\n\n- [ ] AC-01: 목록 화면의 응답 시간이 2초 이내인가?\n\n</DETAILS>' }));
+  assert.deepEqual(attr, ['펼쳐야 할 절에 접힌 블록이 있음: 「달성 조건」']);
 });
 
 test('TC-02-4 a diagram or a guide inside the plan section fails', () => {
