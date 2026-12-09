@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { checkIssueBody, checkPrBody, SUMMARY_LIMIT, AC_LIMIT } from '../skills/git-workflow/scripts/check-body.mjs';
+import { checkIssueBody, checkPrBody } from '../skills/git-workflow/scripts/check-body.mjs';
 
 const script = join(import.meta.dirname, '..', 'skills/git-workflow/scripts/check-body.mjs');
 const fold = (summary, text) => `<details>\n<summary>${summary}</summary>\n\n${text}\n\n</details>`;
@@ -31,9 +31,15 @@ test('issue body within the rules passes', () => {
   assert.deepEqual(checkIssueBody(issue()), []);
 });
 
-test('issue summary over the limit fails', () => {
-  const errors = checkIssueBody(issue({ summary: `- 바뀌는 것: ${'가'.repeat(SUMMARY_LIMIT + 1)}` }));
-  assert.ok(errors.some(e => e.includes(`「요약」이 ${SUMMARY_LIMIT}자를 넘음`)), errors.join('\n'));
+test('a long summary or a long AC line does not fail', () => {
+  assert.deepEqual(checkIssueBody(issue({ summary: `- 바뀌는 것: ${'가'.repeat(401)}` })), []);
+  assert.deepEqual(checkIssueBody(issue({ ac: `- [ ] AC-01: ${'가'.repeat(121)}인가?` })), []);
+  assert.deepEqual(checkPrBody(pr({ summary: `- 바뀌는 것: ${'가'.repeat(401)}\n- 리뷰어가 볼 곳: 없음\n- 상태: 자체 검증` })), []);
+});
+
+test('issue body without the summary section fails', () => {
+  const errors = checkIssueBody(issue().replace(/^## 요약\n[\s\S]*?(?=^## 진행 상황)/m, ''));
+  assert.deepEqual(errors, ['첫 절이 「요약」이 아님: 「진행 상황」']);
 });
 
 test('issue summary with a link or a number reference fails', () => {
@@ -47,11 +53,9 @@ test('AC line with more than one sentence fails', () => {
   assert.ok(errors.some(e => e === 'AC-01 줄이 한 문장이 아님'), errors.join('\n'));
 });
 
-test('AC line with a change date or over the limit fails', () => {
+test('AC line with a change date fails', () => {
   const dated = checkIssueBody(issue({ ac: '- [ ] AC-01: 응답 시간이 2초 이내인가 (2026-11-20 기준값 변경)?' }));
   assert.ok(dated.some(e => e.includes('AC-01 줄에 날짜가 있음')), dated.join('\n'));
-  const long = checkIssueBody(issue({ ac: `- [ ] AC-01: ${'가'.repeat(AC_LIMIT)}인가?` }));
-  assert.ok(long.some(e => e.includes(`AC-01 줄이 ${AC_LIMIT}자를 넘음`)), long.join('\n'));
 });
 
 test('AC line may end with the scope-added marker and may be checked', () => {
@@ -98,8 +102,12 @@ test('CLI exits 1 with reasons on a failing body and 0 on a passing body', t => 
   const dir = mkdtempSync(join(tmpdir(), 'body-check-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, 'ok.md'), issue());
+  writeFileSync(join(dir, 'long.md'), issue({ summary: `- 바뀌는 것: ${'가'.repeat(401)}`, ac: `- [ ] AC-01: ${'가'.repeat(121)}인가?` }));
   writeFileSync(join(dir, 'bad.md'), issue({ plan: '| 단계 |\n| --- |\n| 1 |' }));
+  writeFileSync(join(dir, 'missing.md'), issue().replace(/^## 요약\n[\s\S]*?(?=^## 진행 상황)/m, ''));
   assert.match(execFileSync('node', [script, '--type', 'issue', join(dir, 'ok.md')], { encoding: 'utf8' }), /issue body ok/);
+  assert.match(execFileSync('node', [script, '--type', 'issue', join(dir, 'long.md')], { encoding: 'utf8' }), /issue body ok/);
+  assert.equal(spawnSync('node', [script, '--type', 'issue', join(dir, 'missing.md')], { encoding: 'utf8' }).status, 1);
   const failed = spawnSync('node', [script, '--type', 'issue', join(dir, 'bad.md')], { encoding: 'utf8' });
   assert.equal(failed.status, 1);
   assert.match(failed.stderr, /접어야 할 절이 펼쳐져 있음: 「계획」/);

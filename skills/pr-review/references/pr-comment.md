@@ -140,4 +140,6 @@ gh api --hostname HOST --method GET --paginate repos/OWNER/REPO/pulls/PR/reviews
 - 상태: 독립 검토 warn([검토 결과](https://github.com/owner/repo/pull/74#issuecomment-1)) · HEAD `abc1234` · <남은 일 한 구절>
 ```
 
+[받은 판정](../../git-workflow/references/execution-boundaries.md#받은-판정)을 기록한 결과이면 첫 값을 `독립 검토` 대신 `받은 판정`으로 쓴다.
+
 예시의 Codex는 실제 작성 도구로 바꾼다.

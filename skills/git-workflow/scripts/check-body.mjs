@@ -1,12 +1,10 @@
 #!/usr/bin/env node
-// Issue·PR 본문이 「펼치는 절」과 길이 기준을 지키는지 검사한다.
+// Issue·PR 본문의 절이 정해진 자리에 있고 접을 절이 접혀 있는지 검사한다. 글자 수는 검사하지 않는다.
 // 사용: node skills/git-workflow/scripts/check-body.mjs --type issue|pr <본문 파일>
 // 기준의 정본: skills/issue-create/references/issue.md, skills/pr-request/references/pr.md
 import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const SUMMARY_LIMIT = 400;
-export const AC_LIMIT = 120;
 const ISSUE_OPEN = ['요약', '진행 상황', '목표', '달성 조건', '남은 결정', '작업 중 막힌 점', '기대 동작', '실제 동작'];
 
 // 본문을 `## ` 절로 나눈다. 코드 블록 안의 `## ` 줄은 절 제목이 아니다.
@@ -27,7 +25,6 @@ export function sections(body) {
 }
 
 const withoutComments = text => text.replace(/<!--[\s\S]*?-->/g, '');
-const count = text => [...text.replace(/\s+/g, ' ').trim()].length;
 
 // 절 내용 전체가 `<details>` 블록 하나 안에 있는가.
 function folded(lines) {
@@ -50,8 +47,6 @@ function checkSummary(all, errors, { noRefsIn }) {
     return;
   }
   const text = withoutComments(first.lines.join('\n'));
-  const length = count(text);
-  if (length > SUMMARY_LIMIT) errors.push(`「요약」이 ${SUMMARY_LIMIT}자를 넘음: ${length}자`);
   for (const line of text.split('\n')) {
     if (!noRefsIn(line)) continue;
     if (/\]\(|https?:\/\//.test(line)) errors.push(`「요약」에 링크가 있음: ${line.trim()}`);
@@ -73,8 +68,6 @@ export function checkIssueBody(body) {
     if (!match) continue;
     const [, id, raw] = match;
     const text = raw.replace(/\s*\(\d{2}-\d{2} 추가\)\s*$/, '').trim();
-    const length = [...text].length;
-    if (length > AC_LIMIT) errors.push(`${id} 줄이 ${AC_LIMIT}자를 넘음: ${length}자`);
     if (!text.endsWith('?')) errors.push(`${id} 줄이 질문으로 끝나지 않음`);
     if (/[.?!。]\s+\S/.test(text)) errors.push(`${id} 줄이 한 문장이 아님`);
     if (/\d{4}-\d{2}-\d{2}|\d{2}-\d{2} (변경|수정)/.test(text)) errors.push(`${id} 줄에 날짜가 있음. 바뀐 이유는 결정 기록에 씀`);
