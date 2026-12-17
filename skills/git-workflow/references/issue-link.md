@@ -40,6 +40,8 @@ PR의 기본 연결은 `Refs: #123`이다. 다른 저장소는 `Refs: owner/repo
 
 생성·머지 전에 PR 본문, 포함될 커밋 메시지와 최종 머지 메시지, Development의 수동 연결 등 자동 종료 경로를 확인한다. 의도하지 않은 자동 종료가 있으면 해당 원인과 필요한 수정을 제시하고, 승인된 수정·재조회 뒤 진행한다. 공개 커밋 이력을 임의 재작성하지 않는다. Refs만 썼다는 이유로 다른 종료 경로가 없다고 가정하지 않는다.
 
+키워드의 저장소 표기·기본 브랜치 조건과 수동 연결 동작은 [공식 연결 문서](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)를 따른다.
+
 ### 다른 저장소의 Issue를 참조하는 PR
 
 PR의 관련 Issue가 PR base 저장소와 다른 저장소에 있으면, 그 Issue에서 이 PR을 찾을 수 있게 한다.
@@ -47,5 +49,3 @@ PR의 관련 Issue가 PR base 저장소와 다른 저장소에 있으면, 그 Is
 1. PR을 만들 때 그 Issue의 「계획」에 적을 단계 한 줄(할 일·끝나는 조건·수행 주체·상태)과 PR 링크를 준비해 사용자에게 보고한다. 승인 뒤 저장하고 재조회한다. PR 생성 승인은 이 편집의 승인이 아니다.
 2. 쓰기 권한이나 승인이 없으면 저장하지 않고, 준비한 문안과 미반영 상태를 보고한다.
 3. 그 Issue는 이 PR이 머지된 뒤에 종료한다. `issue-close` 스킬은 종료 전에 Issue 타임라인의 상호 참조에서 다른 저장소의 열린 PR을 찾는다.
-
-키워드의 저장소 표기·기본 브랜치 조건과 수동 연결 동작은 [공식 연결 문서](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue)를 따른다.
