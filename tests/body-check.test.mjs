@@ -10,7 +10,7 @@ const script = join(import.meta.dirname, '..', 'skills/git-workflow/scripts/chec
 const fold = (summary, text) => `<details>\n<summary>${summary}</summary>\n\n${text}\n\n</details>`;
 const issue = (over = {}) => [
   '## 요약', '', over.summary ?? '- 바뀌는 것: 목록 화면이 빨라진다.\n- 영향: 운영자 화면.\n- 이유: 느리다는 의견이 있다.', '',
-  '## 진행 상황', '', '- 지금: 1. 조사 (진행)\n- 다음: 구현 에이전트 — 구현\n- 차단 요인: 없음', '',
+  '## 진행 상황', '', over.progress ?? '- 지금: 1. 조사 (진행)\n- 다음: 구현 에이전트 — 구현\n- 차단 요인: 없음', '',
   '## 목표', '', '운영자가 목록을 기다리지 않는다.', '',
   '## 현재 동작과 변경 후 동작', '', fold('동작 1행', '| 구분 | 현재 동작(확인) | 변경 후 동작(합의) |\n| --- | --- | --- |\n| 목록 | 느리다 | 빠르다 |'), '',
   '## 영향 범위', '', fold('대상 1곳', '| 대상 | 바뀌는 것 | 관련 동작 |\n| --- | --- | --- |\n| 목록 API | 캐시 | 목록 |'), '',
@@ -20,7 +20,9 @@ const issue = (over = {}) => [
   '## 남은 결정', '', '- D1 기준값을 2초로 하는가?', '',
   '## 참고 링크', '', fold('참고 링크 1줄', '- 확인된 참고 링크 없음'), '',
   '## 사용자 요청 원문', '', fold('사용자 요청 원문', '> 목록이 느려.'), '',
+  ...(over.last ?? []),
 ].join('\n');
+const steps = '| 단계 | 할 일 | 끝나는 조건 | AC | 운영 접근 | 수행 주체 | 상태 |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 조사 | 원인 확인 | AC-01 | 없음 | 구현 에이전트 | 진행 |';
 const pr = (over = {}) => [
   ...(over.first ?? []),
   '## 요약', '', over.summary ?? '- 바뀌는 것: 목록 API 가 캐시를 쓴다.\n- 리뷰어가 볼 곳: 캐시 만료 시간은 AI 가 정했고 확인 전이다.\n- 상태: 자체 검증 · HEAD `abc1234` · 독립 검토 전', '',
@@ -77,8 +79,71 @@ test('nested details inside one folded block still counts as folded', () => {
   assert.deepEqual(checkIssueBody(`${issue()}\n## 결정 기록\n\n${nested}\n`), []);
 });
 
+test('TC-03-1 replaced decisions folded in their own block at the bottom pass', () => {
+  const replaced = fold('대체된 결정 2건', '- 2026-11-02 D1 파일 형식: 엑셀(요청자)\n- 2026-11-03 D2 건수: 1,000건(요청자)');
+  const block = fold('결정 기록 6건 · 최근 2026-11-20 · 대체됨: D1, D2', `- 2026-11-05 D3 기록: 남긴다(요청자)\n- 2026-11-10 D4 파일 형식: CSV(요청자). D1 대체\n- 2026-11-12 D5 건수: 10,000건(요청자). D2 대체\n- 2026-11-20 D6 파일 이름: 날짜(요청자)\n\n${replaced}`);
+  assert.deepEqual(checkIssueBody(`${issue()}\n## 결정 기록\n\n${block}\n`), []);
+});
+
 test('a heading inside a code block is not a section', () => {
   const body = issue().replace('운영자가 목록을 기다리지 않는다.', '운영자가 목록을 기다리지 않는다.\n\n```markdown\n## 계획\n\n| 단계 |\n```');
+  assert.deepEqual(checkIssueBody(body), []);
+});
+
+test('TC-02-1 progress section with lines outside the three items fails', () => {
+  const history = Array.from({ length: 20 }, (_, i) => `- 2026-11-${String(i + 1).padStart(2, '0')} 단계 ${i + 1} 완료 (run 4257835${i})`).join('\n');
+  const errors = checkIssueBody(issue({ progress: `- 지금: 12. 확인 (대기)\n- 다음: 사람 — 확인\n- 차단 요인: 없음\n${history}` }));
+  assert.equal(errors.length, 1, errors.join('\n'));
+  assert.match(errors[0], /「진행 상황」에 세 항목\(지금·다음·차단 요인\) 밖의 줄이 20개 있음/);
+  const twice = checkIssueBody(issue({ progress: '- 지금: 1. 조사 (진행)\n- 지금: 2. 구현 (대기)\n- 다음: 구현 에이전트 — 구현\n- 차단 요인: 없음' }));
+  assert.deepEqual(twice, ['「진행 상황」에 「지금」 항목이 둘 이상 있음']);
+  const fenced = checkIssueBody(issue({ progress: `- 지금: 12. 확인 (대기)\n- 다음: 사람 — 확인\n- 차단 요인: 없음\n\n\`\`\`text\n${history}\n\`\`\`` }));
+  assert.equal(fenced.length, 1, fenced.join('\n'));
+  assert.match(fenced[0], /밖의 줄이 22개 있음/);
+});
+
+test('TC-02-2 a section or a subsection outside the form fails and is named', () => {
+  const sub = checkIssueBody(issue({ last: ['### 진행 기록 (2026-11-20)', '', '- 11단계 재시도 3회', ''] }));
+  assert.ok(sub.includes('양식에 없는 소절: 「진행 기록 (2026-11-20)」(「사용자 요청 원문」 절)'), sub.join('\n'));
+  const section = checkIssueBody(issue({ last: ['## 진행 기록', '', fold('진행 기록 1건', '- 11단계 재시도 3회'), ''] }));
+  assert.deepEqual(section, ['양식에 없는 절: 「진행 기록」']);
+});
+
+test('a design section and its subsections are in the form', () => {
+  const design = ['## DB 설계', '', fold('설계 1행', '### 새 테이블\n\n| 변경 | 테이블 | 무엇을 | 상태 | 담당 |\n| --- | --- | --- | --- | --- |\n| 새 테이블 | `log` | 기록 | 제안 | — |'), ''];
+  assert.deepEqual(checkIssueBody(issue({ last: design })), []);
+  const unfolded = checkIssueBody(issue({ last: ['## DB 설계', '', '| 변경 |\n| --- |\n| 새 테이블 |', ''] }));
+  assert.deepEqual(unfolded, ['접어야 할 절이 펼쳐져 있음: 「DB 설계」']);
+});
+
+test('TC-02-3 folded acceptance criteria fail', () => {
+  const errors = checkIssueBody(issue({ ac: fold('달성 조건 1건', '- [ ] AC-01: 목록 화면의 응답 시간이 2초 이내인가?') }));
+  assert.deepEqual(errors, ['펼쳐야 할 절에 접힌 블록이 있음: 「달성 조건」']);
+  const attr = checkIssueBody(issue({ ac: '<DETAILS class="x">\n<summary>달성 조건 1건</summary>\n\n- [ ] AC-01: 목록 화면의 응답 시간이 2초 이내인가?\n\n</DETAILS>' }));
+  assert.deepEqual(attr, ['펼쳐야 할 절에 접힌 블록이 있음: 「달성 조건」']);
+});
+
+test('TC-02-4 a diagram or a guide inside the plan section fails', () => {
+  const diagram = checkIssueBody(issue({ plan: fold('계획 1단계', `${steps}\n\n\`\`\`text\nmember 1 --- N send_request\n\`\`\`\n\n### 적용 가이드\n\n1. 마이그레이션을 실행한다.`) }));
+  assert.deepEqual(diagram, ['양식에 없는 소절: 「적용 가이드」(「계획」 절)', '「계획」 절에 코드 블록이 있음. 설계는 설계 절이나 저장소 문서에, 실행 방법은 저장소 문서에 씀']);
+  const table = checkIssueBody(issue({ plan: fold('계획 1단계', `${steps}\n\n| 컬럼 | 타입 | 뜻 |\n| --- | --- | --- |\n| id | bigint | 식별자 |`) }));
+  assert.equal(table.length, 1, table.join('\n'));
+  assert.match(table[0], /「계획」 절에 단계 표와 배포 뒤 확인 표 밖의 표가 있음: \| 컬럼/);
+  const nested = checkIssueBody(issue({ plan: fold('계획 1단계', `${steps}\n\n${fold('설계', '관계 설명')}`) }));
+  assert.deepEqual(nested, ['「계획」 절 안에 접힌 블록이 더 있음']);
+});
+
+test('the plan section may hold the reason, the delivery line and the post-deploy table', () => {
+  const plan = fold('계획 1단계', `${steps}\n\n캐시를 먼저 넣는 이유는 조회가 대부분이기 때문이다.\n\n전달: dev 배포 뒤 확인.\n\n배포 뒤 확인:\n\n| 배포 뒤 확인 | 시점 | 대상 | 확인 방법 | 판정 기준 |\n| --- | --- | --- | --- | --- |\n| AC-01 | 배포 직후 | dev | 측정 | 2초 이내 |`);
+  assert.deepEqual(checkIssueBody(issue({ plan })), []);
+});
+
+test('the word details written as inline code in an open section is not a folded block', () => {
+  assert.deepEqual(checkIssueBody(issue({ ac: '- [ ] AC-01: AC 목록을 `<details>` 로 감싼 본문이 실패하는가?' })), []);
+});
+
+test('finished blockers may be folded inside their open section', () => {
+  const body = issue({ last: ['## 작업 중 막힌 점', '', '- 지금 막힌 것: 없음', '', fold('끝난 항목 1건', '- 권한 요청: 해결'), ''] });
   assert.deepEqual(checkIssueBody(body), []);
 });
 
