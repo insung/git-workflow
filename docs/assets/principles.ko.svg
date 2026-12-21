@@ -8,8 +8,8 @@
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
 <circle cx="40" cy="58" r="8" fill="#0969da"/><circle cx="82" cy="58" r="8" fill="#0969da"/><circle cx="124" cy="58" r="8" fill="#0969da"/><circle cx="166" cy="58" r="8" fill="#0969da"/><circle cx="208" cy="58" r="8" fill="#0969da"/><circle cx="250" cy="58" r="8" fill="#0969da"/><line x1="50" y1="58" x2="72" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="92" y1="58" x2="114" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="134" y1="58" x2="156" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="176" y1="58" x2="198" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="218" y1="58" x2="240" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><text x="40" y="86" font-size="10" fill="#57606a" text-anchor="middle">Issue</text><text x="82" y="86" font-size="10" fill="#57606a" text-anchor="middle">구현</text><text x="124" y="86" font-size="10" fill="#57606a" text-anchor="middle">PR</text><text x="166" y="86" font-size="10" fill="#57606a" text-anchor="middle">검토</text><text x="208" y="86" font-size="10" fill="#57606a" text-anchor="middle">머지</text><text x="250" y="86" font-size="10" fill="#57606a" text-anchor="middle">종료</text>
 <text x="16" y="150" font-size="17" font-weight="700" fill="#1f2328"><tspan fill="#0969da">①</tspan> 단일 진행 순서</text>
-<text x="16" y="178" font-size="13" fill="#424a53">모든 변경은 Issue, 구현, PR, 검토,</text>
-<text x="16" y="198" font-size="13" fill="#424a53">머지, 종료 순서로 진행한다.</text>
+<text x="16" y="178" font-size="13" fill="#424a53">Issue 기반 변경은 Issue, 구현, PR,</text>
+<text x="16" y="198" font-size="13" fill="#424a53">검토, 머지, 종료 순서로 진행한다.</text>
 </g>
 <g transform="translate(336,80)">
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
@@ -43,7 +43,7 @@
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
 <rect x="30" y="42" width="96" height="48" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><rect x="162" y="42" width="96" height="48" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><line x1="144" y1="28" x2="144" y2="104" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 4"/><text x="78" y="63" font-size="12" fill="#1f2328" text-anchor="middle">PR</text><text x="78" y="80" font-size="10" fill="#8250df" text-anchor="middle" font-weight="700">MERGED</text><text x="210" y="63" font-size="12" fill="#1f2328" text-anchor="middle">Issue</text><text x="210" y="80" font-size="10" fill="#1a7f37" text-anchor="middle" font-weight="700">OPEN</text>
 <text x="16" y="150" font-size="17" font-weight="700" fill="#1f2328"><tspan fill="#0969da">⑥</tspan> 머지와 Issue 종료의 분리</text>
-<text x="16" y="178" font-size="13" fill="#424a53">PR 은 Issue 를 Refs 로 참조한다. Issue 는</text>
+<text x="16" y="178" font-size="13" fill="#424a53">PR 은 Issue 를 Refs 로 참조하고, Issue 는</text>
 <text x="16" y="198" font-size="13" fill="#424a53">AC 를 확인한 뒤 따로 종료한다.</text>
 </g>
 </svg>

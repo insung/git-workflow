@@ -8,8 +8,8 @@
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
 <circle cx="40" cy="58" r="8" fill="#0969da"/><circle cx="82" cy="58" r="8" fill="#0969da"/><circle cx="124" cy="58" r="8" fill="#0969da"/><circle cx="166" cy="58" r="8" fill="#0969da"/><circle cx="208" cy="58" r="8" fill="#0969da"/><circle cx="250" cy="58" r="8" fill="#0969da"/><line x1="50" y1="58" x2="72" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="92" y1="58" x2="114" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="134" y1="58" x2="156" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="176" y1="58" x2="198" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="218" y1="58" x2="240" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><text x="40" y="86" font-size="10" fill="#57606a" text-anchor="middle">Issue</text><text x="82" y="86" font-size="10" fill="#57606a" text-anchor="middle">Build</text><text x="124" y="86" font-size="10" fill="#57606a" text-anchor="middle">PR</text><text x="166" y="86" font-size="10" fill="#57606a" text-anchor="middle">Review</text><text x="208" y="86" font-size="10" fill="#57606a" text-anchor="middle">Merge</text><text x="250" y="86" font-size="10" fill="#57606a" text-anchor="middle">Close</text>
 <text x="16" y="150" font-size="15" font-weight="700" fill="#1f2328"><tspan fill="#0969da">①</tspan> Single ordered flow</text>
-<text x="16" y="178" font-size="13" fill="#424a53">Every change runs Issue, implementation,</text>
-<text x="16" y="198" font-size="13" fill="#424a53">PR, review, merge, close in that order.</text>
+<text x="16" y="178" font-size="13" fill="#424a53">An Issue-based change runs in order: Issue,</text>
+<text x="16" y="198" font-size="13" fill="#424a53">implementation, PR, review, merge, close.</text>
 </g>
 <g transform="translate(336,80)">
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
@@ -36,14 +36,14 @@
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
 <rect x="30" y="46" width="80" height="40" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><rect x="166" y="46" width="92" height="40" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><line x1="110" y1="58" x2="164" y2="58" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><line x1="166" y1="76" x2="112" y2="76" stroke="#0969da" stroke-dasharray="4 3" stroke-width="1.5" marker-end="url(#ar)"/><text x="70" y="70" font-size="12" fill="#1f2328" text-anchor="middle">Run</text><text x="212" y="70" font-size="12" fill="#1f2328" text-anchor="middle">Remote state</text><text x="138" y="52" font-size="10" fill="#57606a" text-anchor="middle">write</text><text x="138" y="92" font-size="10" fill="#0969da" text-anchor="middle">read back</text>
 <text x="16" y="150" font-size="15" font-weight="700" fill="#1f2328"><tspan fill="#0969da">⑤</tspan> Read back after write</text>
-<text x="16" y="178" font-size="13" fill="#424a53">A successful command is not proof.</text>
-<text x="16" y="198" font-size="13" fill="#424a53">Query the actual state afterwards.</text>
+<text x="16" y="178" font-size="13" fill="#424a53">After a write, query the actual state</text>
+<text x="16" y="198" font-size="13" fill="#424a53">instead of trusting the command result.</text>
 </g>
 <g transform="translate(648,334)">
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
 <rect x="30" y="42" width="96" height="48" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><rect x="162" y="42" width="96" height="48" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><line x1="144" y1="28" x2="144" y2="104" stroke="#57606a" stroke-width="1.5" stroke-dasharray="4 4"/><text x="78" y="63" font-size="12" fill="#1f2328" text-anchor="middle">PR</text><text x="78" y="80" font-size="10" fill="#8250df" text-anchor="middle" font-weight="700">MERGED</text><text x="210" y="63" font-size="12" fill="#1f2328" text-anchor="middle">Issue</text><text x="210" y="80" font-size="10" fill="#1a7f37" text-anchor="middle" font-weight="700">OPEN</text>
 <text x="16" y="150" font-size="15" font-weight="700" fill="#1f2328"><tspan fill="#0969da">⑥</tspan> Merge does not close the Issue</text>
-<text x="16" y="178" font-size="13" fill="#424a53">A PR references the Issue with Refs.</text>
-<text x="16" y="198" font-size="13" fill="#424a53">Close the Issue after checking the AC.</text>
+<text x="16" y="178" font-size="13" fill="#424a53">A PR references the Issue with Refs, and</text>
+<text x="16" y="198" font-size="13" fill="#424a53">the Issue is closed after the AC check.</text>
 </g>
 </svg>

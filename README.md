@@ -23,11 +23,11 @@ Keep code, tests, docs and comments that complete the same result together. [Out
 
 The rules in the skill documents apply these six principles at each stage.
 
-1. **Single ordered flow.** Every change runs Issue, implementation, PR, review, merge and close in that order. See [How it works](#how-it-works).
+1. **Single ordered flow.** An Issue-based change runs Issue, implementation, PR, review, merge and close in that order. See [How it works](#how-it-works).
 2. **Acceptance criteria first.** Record acceptance criteria (AC) and test cases (TC) in the Issue before implementation. Implementation, review and close check against them. → [Issue body](skills/issue-create/references/issue.md)
 3. **Independent verification.** The implementation session's own verification does not replace an independent verdict. Test cases are checked only on a verdict from a side that did not implement the change. → [Verification roles](skills/git-workflow/references/execution-boundaries.md#검증-실행-주체)
 4. **Approval per external action.** Commit, push, PR, merge, deployment, Release and Issue close each need user approval. An approval covers only the approved action and target. → [Scope and authority](skills/git-workflow/references/execution-boundaries.md#작업-범위와-권한)
-5. **Read back after write.** A command's exit code alone is not reported as completion. After create, save, merge and close, query the actual URL, body and state again. → [Remote reads and writes](skills/git-workflow/references/execution-boundaries.md#원격-조회와-쓰기)
+5. **Read back after write.** A command's exit code alone is not reported as completion. After create, save, merge and close, query the actual URL, body and state again. → [PR merge](skills/pr-merge/SKILL.md#머지-전), [Issue close read-back](skills/issue-close/SKILL.md#5-재확인)
 6. **Merge does not close the Issue.** A PR references the Issue with `Refs` and does not request automatic closing. Close the Issue separately after confirming the merge and checking the AC. → [References and closing](skills/git-workflow/references/issue-link.md#참조와-종료)
 
 ## Choose your next request
@@ -106,11 +106,11 @@ The columns are the stages of the single ordered flow. Each cell summarizes a ru
 
 | Principle | Issue | Implementation | PR | Review | Merge | Close |
 | --- | --- | --- | --- | --- | --- | --- |
-| Acceptance criteria first | Write AC and TC | Read the AC and plan, then implement | Record results per TC | Check each TC | - | Check AC against evidence |
-| Independent verification | - | Do not edit TC checkboxes | Mark the status as self-verified | A side that did not implement judges | Confirm the reviewed HEAD and result | Check only items with evidence |
+| Acceptance criteria first | Write AC and TC | Read the AC and plan, then implement | Record results per TC | Compare each TC | - | Check AC against evidence |
+| Independent verification | - | Do not edit TC checkboxes | Mark the status as `자체 검증` (self-verified) | A side that did not implement judges | Confirm the reviewed HEAD and result | Check only items with evidence |
 | Approval per external action | Approval to create | Record out-of-scope changes as proposals | Run only the approved push and PR creation | Post comments only when requested | User merge approval | Approval to close and post the comment |
 | Read back after write | Re-read URL, body and labels | Update evidence when the source changes | Re-read URL, HEAD and body | Confirm the PR HEAD matches | Confirm `MERGED` and the merge commit | Re-read state, reason and body |
-| Merge does not close the Issue | - | - | Reference with `Refs` | - | Check automatic-close paths | Close separately after the merge |
+| Merge does not close the Issue | - | - | Reference with `Refs` | - | Check automatic-close paths | Close separately after confirming the merge |
 
 ## Milestone operations
 
