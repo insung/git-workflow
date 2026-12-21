@@ -25,9 +25,9 @@ git-workflow는 Issue 기반 변경을 위한 Codex·Claude Code 플러그인이
 
 1. **단일 진행 순서.** Issue 기반 변경은 Issue, 구현, PR, 검토, 머지, 종료 순서로 진행한다. 순서는 [작동 방식](#작동-방식)에 있다.
 2. **완료 기준 선정의.** 구현 전에 달성 조건(AC)과 확인 사례(TC)를 Issue에 기록한다. 구현, 검토, 종료는 이 기준과 대조한다. → [Issue 본문 작성](skills/issue-create/references/issue.md)
-3. **구현과 판정의 분리.** 구현 세션의 자체 검증은 독립 판정을 대신하지 않는다. 확인 사례는 구현하지 않은 쪽의 판정으로만 체크한다. → [검증 실행 주체](skills/git-workflow/references/execution-boundaries.md#검증-실행-주체)
-4. **외부 기록 실행 전 승인.** 커밋, push, PR, 머지, 배포, Release, Issue 종료는 각각 사용자 승인을 받는다. 승인은 받은 행동과 대상에만 적용한다. → [작업 범위와 권한](skills/git-workflow/references/execution-boundaries.md#작업-범위와-권한)
-5. **실행 후 상태 재조회.** 명령의 종료 코드만으로 완료를 보고하지 않는다. 생성, 저장, 머지, 종료 뒤에 실제 URL, 본문, 상태를 다시 조회한다. → [PR 머지](skills/pr-merge/SKILL.md#머지-전), [Issue 종료의 재확인](skills/issue-close/SKILL.md#5-재확인)
+3. **구현과 판정의 분리.** 구현 세션의 자체 검증은 독립 판정을 대신하지 않는다. 확인 사례는 구현하지 않은 쪽의 판정으로만 체크한다. → [검증 실행 주체](skills/git-workflow/references/execution-boundaries.md#검증-실행-주체), [확인 사례](skills/issue-create/references/issue.md#확인-사례)
+4. **외부 기록 실행 전 승인.** 커밋, push, PR, 머지, 배포, Release, Issue 종료는 각각 사용자 승인을 받는다. 승인은 받은 행동과 대상에만 적용한다. → [작업 범위와 권한](skills/git-workflow/references/execution-boundaries.md#작업-범위와-권한), [Issue 종료의 승인](skills/issue-close/SKILL.md#코멘트-작성과-승인)
+5. **실행 후 상태 재조회.** 명령의 종료 코드만으로 완료를 보고하지 않는다. 생성, 저장, 머지, 종료 뒤에 실제 URL, 본문, 상태를 다시 조회한다. → [Issue 작성](skills/issue-create/SKILL.md#issue-확인작성), [PR 작성](skills/pr-request/SKILL.md), [PR 머지](skills/pr-merge/SKILL.md#머지-전), [Issue 종료의 재확인](skills/issue-close/SKILL.md#5-재확인)
 6. **머지와 Issue 종료의 분리.** PR은 Issue를 `Refs`로 참조하고 자동 종료를 요청하지 않는다. Issue는 머지 확인과 AC 대조 뒤에 따로 종료한다. → [참조와 종료](skills/git-workflow/references/issue-link.md#참조와-종료)
 
 ## 다음 요청 선택

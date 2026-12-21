@@ -20,7 +20,7 @@
 </g>
 <g transform="translate(648,80)">
 <rect width="288" height="230" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/><rect x="16" y="16" width="256" height="100" rx="6" fill="#f6f8fa"/>
-<rect x="30" y="42" width="96" height="48" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><rect x="162" y="42" width="96" height="48" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><line x1="126" y1="66" x2="160" y2="66" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><text x="78" y="63" font-size="12" fill="#1f2328" text-anchor="middle">구현 세션</text><text x="78" y="80" font-size="10" fill="#57606a" text-anchor="middle">판정하지 않음</text><text x="210" y="63" font-size="12" fill="#1f2328" text-anchor="middle">검토 세션</text><text x="210" y="80" font-size="10" fill="#0969da" text-anchor="middle">TC 판정</text>
+<rect x="30" y="42" width="96" height="48" rx="6" fill="#ffffff" stroke="#57606a" stroke-width="1.5"/><rect x="162" y="42" width="96" height="48" rx="6" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/><line x1="126" y1="66" x2="160" y2="66" stroke="#57606a" stroke-width="1.5" marker-end="url(#ar)"/><text x="78" y="63" font-size="12" fill="#1f2328" text-anchor="middle">구현 세션</text><text x="78" y="80" font-size="10" fill="#57606a" text-anchor="middle">자체 검증</text><text x="210" y="63" font-size="12" fill="#1f2328" text-anchor="middle">검토 세션</text><text x="210" y="80" font-size="10" fill="#0969da" text-anchor="middle">TC 판정</text>
 <text x="16" y="150" font-size="17" font-weight="700" fill="#1f2328"><tspan fill="#0969da">③</tspan> 구현과 판정의 분리</text>
 <text x="16" y="178" font-size="13" fill="#424a53">구현하지 않은 세션이 확인 사례를</text>
 <text x="16" y="198" font-size="13" fill="#424a53">판정한다.</text>
