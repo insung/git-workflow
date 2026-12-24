@@ -17,6 +17,19 @@ git-workflow는 Issue 기반 변경을 위한 Codex·Claude Code 플러그인이
 - **위험한 단계마다 승인이 따로 있다** — 커밋·push·PR·머지·배포·릴리즈는 각각 다른 행동이며, 한 승인이 다른 행동이나 새 HEAD에 적용되지 않는다.
 - **대상 저장소가 같은 양식을 쓴다** — workflow-init이 스킬이 요구하는 항목을 포함한 Issue·PR 템플릿을 설치한다.
 
+## 여섯 가지 원칙
+
+<img src="docs/assets/principles.ko.svg" alt="git-workflow의 여섯 가지 원칙: 단일 진행 순서, 완료 기준 선정의, 구현과 판정의 분리, 외부 기록 실행 전 승인, 실행 후 상태 재조회, 머지와 Issue 종료의 분리" width="960">
+
+스킬 문서의 규칙은 아래 여섯 원칙을 단계마다 적용한 것이다.
+
+1. **단일 진행 순서.** Issue 기반 변경은 Issue, 구현, PR, 검토, 머지, 종료 순서로 진행한다. 순서는 [작동 방식](#작동-방식)에 있다.
+2. **완료 기준 선정의.** 구현 전에 달성 조건(AC)과 확인 사례(TC)를 Issue에 기록한다. 구현, 검토, 종료는 이 기준과 대조한다. → [Issue 본문 작성](skills/issue-create/references/issue.md)
+3. **구현과 판정의 분리.** 구현 세션의 자체 검증은 독립 판정을 대신하지 않는다. 확인 사례는 구현하지 않은 쪽의 판정으로만 체크한다. → [검증 실행 주체](skills/git-workflow/references/execution-boundaries.md#검증-실행-주체), [확인 사례](skills/issue-create/references/issue.md#확인-사례)
+4. **외부 기록 실행 전 승인.** 커밋, push, PR, 머지, 배포, Release, Issue 종료는 각각 사용자 승인을 받는다. 승인은 받은 행동과 대상에만 적용한다. → [작업 범위와 권한](skills/git-workflow/references/execution-boundaries.md#작업-범위와-권한), [Issue 종료의 승인](skills/issue-close/SKILL.md#코멘트-작성과-승인)
+5. **실행 후 상태 재조회.** 명령의 종료 코드만으로 완료를 보고하지 않는다. 생성, 저장, 머지, 종료 뒤에 실제 URL, 본문, 상태를 다시 조회한다. → [Issue 작성](skills/issue-create/SKILL.md#issue-확인작성), [PR 작성](skills/pr-request/SKILL.md), [PR 머지](skills/pr-merge/SKILL.md#머지-전), [Issue 종료의 재확인](skills/issue-close/SKILL.md#5-재확인)
+6. **머지와 Issue 종료의 분리.** PR은 Issue를 `Refs`로 참조하고 자동 종료를 요청하지 않는다. Issue는 머지 확인과 AC 대조 뒤에 따로 종료한다. → [참조와 종료](skills/git-workflow/references/issue-link.md#참조와-종료)
+
 ## 다음 요청 선택
 
 원하는 결과부터 요청한다. git-workflow는 Issue와 작업 기록을 읽고 다음 단계를 선택한다. 스킬을 직접 지정해도 된다.
@@ -86,6 +99,18 @@ PR과 연결 Issue의 코멘트를 확인·처리·회신할 때는 [pr-comment-
 수정 결과를 회신해 달라는 요청에는 git-workflow·pr-review·pr-merge가 [공통 회신 절차](skills/git-workflow/references/pr-comment-reply.md)를 재사용한다. 원래 스레드에 반영 근거·검증·남은 판단과 작성 AI를 표시하고, 기존 답글과 중복을 확인한 뒤 게시된 URL·본문을 다시 읽는다. 회신·resolve·머지 권한은 각각 구별한다.
 
 순수 릴리즈 준비 PR의 Issue 예외와 대체 기록, 릴리즈 중 추가 작업의 기록·분리는 [릴리즈 기록 기준](skills/git-release/references/release-context.md)을 따른다. 프로젝트의 명시적 Issue 필수 정책은 우선한다.
+
+### 단계별 원칙 적용
+
+표의 열은 단일 진행 순서의 단계다. 각 칸은 그 단계의 스킬 문서에 있는 규칙의 요약이며, 절차는 스킬 문서를 따른다.
+
+| 원칙 | Issue | 구현 | PR | 검토 | 머지 | 종료 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 완료 기준 선정의 | AC와 TC 작성 | AC와 계획을 읽고 구현 | TC별 결과 기록 | TC마다 대조 | - | 근거와 대조해 AC 체크 |
+| 구현과 판정의 분리 | - | TC 체크박스를 고치지 않음 | 상태를 `자체 검증`으로 표시 | 구현하지 않은 쪽이 판정 | 검토 HEAD와 결과 확인 | 충족 근거가 있는 항목만 체크 |
+| 외부 기록 실행 전 승인 | 생성 승인 | 범위 밖 변경은 제안으로 기록 | 승인된 push와 PR 생성만 실행 | 댓글은 요청된 경우에만 게시 | 사용자 머지 승인 | 종료와 코멘트 게시 승인 |
+| 실행 후 상태 재조회 | URL·본문·라벨 재확인 | 소스가 바뀌면 증거 갱신 | URL·HEAD·본문 재확인 | PR HEAD 일치 확인 | `MERGED`와 merge commit 확인 | 상태·사유·본문 재확인 |
+| 머지와 Issue 종료의 분리 | - | - | `Refs`로 참조 | - | 자동 종료 경로 확인 | 머지 확인 뒤 별도 종료 |
 
 ## 마일스톤 운영
 
