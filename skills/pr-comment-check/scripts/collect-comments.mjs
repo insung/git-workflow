@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 // Read-only transport. gh handles REST Link pagination; GraphQL cursors below
@@ -114,7 +115,16 @@ export async function collect({ repo, number, host = 'github.com', issues = [] }
     url: pr.html_url, head: pr.head.sha, base: pr.base.sha, prBody: pr.body,
     startedAt, completedAt: new Date().toISOString(), fingerprint, ...sources };
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Compare real paths so the CLI also runs when the install path is a symbolic link.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+}
+if (isEntryPoint()) {
   try {
     const options = { issues: [] };
     for (let i = 2; i < process.argv.length; i += 2) {

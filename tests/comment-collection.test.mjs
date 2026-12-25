@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { collect, ghRequest } from '../skills/pr-comment-check/scripts/collect-comments.mjs';
 const A = 'a'.repeat(40), B = 'b'.repeat(40);
 const page = (nodes, next = null) => ({ nodes, pageInfo: { hasNextPage: next !== null, endCursor: next } });
@@ -128,4 +132,21 @@ test('missing review state is unknown rather than assumed pending', async () => 
       for (const c of response.data.node.comments.nodes) delete c.pullRequestReview;
     return response;
   }), /review state incomplete/);
+});
+test('CLI prints the same result when it runs through a symlinked install path', t => {
+  const script = join(import.meta.dirname, '..', 'skills/pr-comment-check/scripts/collect-comments.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'collect-comments-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  symlinkSync(dirname(script), join(dir, 'scripts-link'));
+  symlinkSync(script, join(dir, 'file-link.mjs'));
+  // An invalid PR number stops before any gh call, so this needs no network.
+  const run = path => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path, '--repo', 'o/r', '--pr', '0'], { encoding: 'utf8' });
+    return { status, stdout, stderr };
+  };
+  const direct = run(script);
+  assert.equal(direct.status, 1);
+  assert.deepEqual(JSON.parse(direct.stderr), { complete: false, error: 'Invalid repo/PR' });
+  for (const linked of [join(dir, 'scripts-link', 'collect-comments.mjs'), join(dir, 'file-link.mjs')])
+    assert.deepEqual(run(linked), direct);
 });

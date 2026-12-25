@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const id = value => (typeof value === 'string' && /^[1-9]\d*$/.test(value)) || (Number.isSafeInteger(value) && value > 0);
 const normalize = value => value.replaceAll('\r\n', '\n');
@@ -29,7 +29,16 @@ export function verifyReply(expected, response) {
   if (typeof response?.html_url !== 'string' || response.html_url !== target) errors.push('actual URL missing/different');
   return errors.length ? { confirmed: false, errors } : { confirmed: true, id: response.id, url: response.html_url };
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Compare real paths so the CLI also runs when the install path is a symbolic link.
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    return false;
+  }
+}
+if (isEntryPoint()) {
   try {
     if (process.argv.length !== 6 || process.argv[2] !== '--expected' || process.argv[4] !== '--response')
       throw new Error('Usage: --expected expected.json --response stored-reply.json');
