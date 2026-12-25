@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { verifyReply } from '../skills/git-workflow/scripts/verify-reply.mjs';
 const expected = { host: 'github.com', repo: 'o/r', pr: 7, parentId: 100, replyId: 101, author: 'insung', body: '**회신 유형: 수정 결과 · 작성 AI: Codex**\n\n부분 반영' };
 function actual() { return { id: 101, html_url: 'https://github.com/o/r/pull/7#discussion_r101', body: expected.body, user: { login: 'insung' }, pull_request_url: 'https://api.github.com/repos/o/r/pulls/7', in_reply_to_id: 100 }; }
@@ -63,3 +67,25 @@ for (const kind of ['수정 결과', '검토 결과', '질문 답변', '반려·
     }
   });
 }
+
+test('CLI prints the same result when it runs through a symlinked install path', t => {
+  const script = join(import.meta.dirname, '..', 'skills/git-workflow/scripts/verify-reply.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'verify-reply-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'expected.json'), JSON.stringify(expected));
+  writeFileSync(join(dir, 'confirmed.json'), JSON.stringify(actual()));
+  writeFileSync(join(dir, 'different.json'), JSON.stringify({ ...actual(), id: 102 }));
+  symlinkSync(dirname(script), join(dir, 'scripts-link'));
+  symlinkSync(script, join(dir, 'file-link.mjs'));
+  const run = (path, response) => {
+    const { status, stdout, stderr } = spawnSync(process.execPath, [path, '--expected', join(dir, 'expected.json'), '--response', join(dir, response)], { encoding: 'utf8' });
+    return { status, stdout, stderr };
+  };
+  for (const [response, status, confirmed] of [['confirmed.json', 0, true], ['different.json', 2, false]]) {
+    const direct = run(script, response);
+    assert.equal(direct.status, status);
+    assert.equal(JSON.parse(direct.stdout).confirmed, confirmed);
+    for (const linked of [join(dir, 'scripts-link', 'verify-reply.mjs'), join(dir, 'file-link.mjs')])
+      assert.deepEqual(run(linked, response), direct);
+  }
+});
