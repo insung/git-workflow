@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -214,6 +214,13 @@ test('finds the four lines after a table or blank lines, and stops at the next p
   const found = parseProposals(spaced);
   assert.deepEqual(found.map(p => p.missing), [[], ['검토한 것', '선택하지 않으면', '다른 의견을 내면']]);
   assert.equal(found[0].fields['판단'], '길어서 읽지 않는다 두 줄째 설명');
+  // A line the first proposal lacks is not taken from the next proposal.
+  const shifted = parseProposals('**제안:** 첫째\n- 검토한 것: 가\n\n**제안:** 둘째\n- 판단: 둘째의 이유');
+  assert.deepEqual(shifted.map(p => p.missing), [['판단', '선택하지 않으면', '다른 의견을 내면'], ['검토한 것', '선택하지 않으면', '다른 의견을 내면']]);
+  assert.equal(shifted[0].fields['판단'], undefined);
+  // A four-mark code block may hold a three-mark block; nothing inside it is a proposal.
+  const nested = '````markdown\n예시:\n```\n**제안:** 코드 블록 안의 예시\n```\n- 판단: 예시의 줄\n````\n\n**제안:** 블록 밖의 제안\n- 판단: 실제 이유';
+  assert.deepEqual(parseProposals(nested).map(p => p.title), ['블록 밖의 제안']);
   assert.equal(found[1].fields['판단'], '둘째의 이유');
 });
 
@@ -611,4 +618,33 @@ test('reads steps and criteria where the body is written loosely', async () => {
   assert.deepEqual(grouped.ac.map(a => [a.id, a.done]), [['AC-01', false], ['AC-03', true]]);
   const firstColumn = parseIssueBody('## 계획\n| 단계 | 할 일 | 상태 |\n| --- | --- | --- |\n| **1차 범위** |\n| 1 | 설계 | 완료 |\n| 2 |\n');
   assert.deepEqual(firstColumn.plan.map(r => [r['단계'], r['상태']]), [['1', '완료'], ['2', '(칸 없음)']]);
+});
+
+test('prints the same output when it is run through a symbolic link', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'issue-status-link-'));
+  try {
+    const script = fileURLToPath(new URL('../skills/issue-status/scripts/collect-status.mjs', import.meta.url));
+    const run = path => execFileSync(process.execPath, [path, '--session', join(dir, 'none.jsonl')], { encoding: 'utf8' });
+    // An install folder that is a link, and a link to the file itself.
+    symlinkSync(fileURLToPath(new URL('..', import.meta.url)), join(dir, 'install'));
+    symlinkSync(script, join(dir, 'collect.mjs'));
+    const direct = run(script);
+    assert.match(direct, /세션 기록: 찾지 못함/);
+    assert.equal(run(join(dir, 'install', 'skills', 'issue-status', 'scripts', 'collect-status.mjs')), direct);
+    assert.equal(run(join(dir, 'collect.mjs')), direct);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('asks GitHub with GET only, from one place', () => {
+  const source = readFileSync(fileURLToPath(new URL('../skills/issue-status/scripts/collect-status.mjs', import.meta.url)), 'utf8');
+  const calls = source.match(/execFileSync\(/g) ?? [];
+  assert.equal(calls.length, 1);
+  assert.match(source, /const args = \['api', '--hostname', host, '--method', 'GET', endpoint, '--paginate', '--slurp'\];\n\s*return JSON\.parse\(execFileSync\('gh', args,/);
+  // The file functions it imports only read.
+  assert.match(source, /^import \{ existsSync, readFileSync, readdirSync, realpathSync \} from 'node:fs';$/m);
+  assert.match(source, /^import \{ execFileSync \} from 'node:child_process';$/m);
+  assert.equal((source.match(/from 'node:(?:fs|child_process)[^']*'/g) ?? []).length, 2);
+  assert.doesNotMatch(source, /\bimport\(|\brequire\(/);
 });

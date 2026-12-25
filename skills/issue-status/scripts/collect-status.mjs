@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -17,7 +17,7 @@ const cut = (text, max) => {
   const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 };
-const stripFences = text => String(text ?? '').replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*(?:\n|$)/gm, '');
+const stripFences = text => String(text ?? '').replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*(?:\n|$)/gm, '');
 const stripComments = text => String(text ?? '').replace(/<!--[\s\S]*?-->/g, '');
 const stripFolds = text => text.replace(/<\/?details[^>]*>/gi, '').replace(/<summary>[\s\S]*?<\/summary>/gi, '');
 
@@ -536,7 +536,12 @@ export async function main(argv, env = process.env) {
   return out.join('\n');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// An install path is often a symbolic link; compare with the real path, or a run through the link prints nothing.
+const isEntryPoint = () => {
+  try { return Boolean(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href; } catch { return false; }
+};
+
+if (isEntryPoint()) {
   main(process.argv.slice(2)).then(text => console.log(text), error => {
     console.error(`issue-status 수집 실패: ${error.stderr ? String(error.stderr).trim() : error.message}`);
     process.exitCode = 1;
