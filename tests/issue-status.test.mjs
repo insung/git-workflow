@@ -221,6 +221,12 @@ test('finds the four lines after a table or blank lines, and stops at the next p
   // A four-mark code block may hold a three-mark block; nothing inside it is a proposal.
   const nested = '````markdown\n예시:\n```\n**제안:** 코드 블록 안의 예시\n```\n- 판단: 예시의 줄\n````\n\n**제안:** 블록 밖의 제안\n- 판단: 실제 이유';
   assert.deepEqual(parseProposals(nested).map(p => p.title), ['블록 밖의 제안']);
+  // An unclosed fence stays as text, and a shorter run later does not close it.
+  assert.deepEqual(parseProposals('````\n**제안:** 열린 채 끝난 블록 뒤\n```\n- 판단: 이유').map(p => p.title), ['열린 채 끝난 블록 뒤']);
+  // A long unclosed fence is read in one pass.
+  const started = Date.now();
+  parseProposals('`'.repeat(20000) + '\n' + 'x'.repeat(400000) + '\n**제안:** 긴 입력\n- 판단: 이유');
+  assert.ok(Date.now() - started < 1000, `took ${Date.now() - started} ms`);
   assert.equal(found[1].fields['판단'], '둘째의 이유');
 });
 
@@ -411,6 +417,8 @@ test('prints the whole answer to one prompt on request', async t => {
   assert.match(await main(['--session', join(root, 's.jsonl'), '--answer', 'U1,U2,U9,U3'], {}), /주의: 한 번에 세 개까지만 낸다\. 내지 않은 것: U3$/);
   assert.match(renderAnswer(readSession(''), 'U1'), /이 기록에 사용자 발화가 없다/);
   assert.doesNotMatch(text, /수집 결과/);
+  // A lower-case id reads the same prompt.
+  assert.equal(await main(['--session', join(root, 's.jsonl'), '--answer', 'u1'], {}), await main(['--session', join(root, 's.jsonl'), '--answer', 'U1'], {}));
   await assert.rejects(main(['--session', 'none', '--answer', 'U1'], {}), /needs a session transcript/);
   const long = readSession([row({ type: 'user', message: { content: `긴 요청 ${'가'.repeat(700)} 끝말` } }, 1), row({ type: 'assistant', message: { content: [{ type: 'text', text: '답' }] } }, 1)].join('\n'));
   assert.doesNotMatch(renderSession(long, ''), /끝말/);
@@ -624,7 +632,8 @@ test('prints the same output when it is run through a symbolic link', () => {
   const dir = mkdtempSync(join(tmpdir(), 'issue-status-link-'));
   try {
     const script = fileURLToPath(new URL('../skills/issue-status/scripts/collect-status.mjs', import.meta.url));
-    const run = path => execFileSync(process.execPath, [path, '--session', join(dir, 'none.jsonl')], { encoding: 'utf8' });
+    // The first line carries the time to the minute; two runs can fall in different minutes.
+    const run = path => execFileSync(process.execPath, [path, '--session', join(dir, 'none.jsonl')], { encoding: 'utf8' }).split('\n').slice(1).join('\n');
     // An install folder that is a link, and a link to the file itself.
     symlinkSync(fileURLToPath(new URL('..', import.meta.url)), join(dir, 'install'));
     symlinkSync(script, join(dir, 'collect.mjs'));

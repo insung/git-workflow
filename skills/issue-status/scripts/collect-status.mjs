@@ -17,7 +17,23 @@ const cut = (text, max) => {
   const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 };
-const stripFences = text => String(text ?? '').replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*(?:\n|$)/gm, '');
+// Drop fenced code blocks. The fence is the whole run of backticks or tildes, and a line that starts
+// with the same run closes it. An unclosed fence is kept as text. Line by line, so a long unclosed
+// fence costs one pass instead of one pass for every shorter run.
+const stripFences = text => {
+  const lines = String(text ?? '').split('\n'), out = [], unclosed = new Set();
+  for (let i = 0; i < lines.length;) {
+    const fence = /^(`{3,}|~{3,})/.exec(lines[i])?.[1];
+    if (fence && i + 1 < lines.length && !unclosed.has(fence)) {
+      let j = i + 1;
+      while (j < lines.length && !lines[j].startsWith(fence)) j++;
+      if (j < lines.length) { if (j === lines.length - 1) out.push(''); i = j + 1; continue; }
+      unclosed.add(fence);
+    }
+    out.push(lines[i++]);
+  }
+  return out.join('\n');
+};
 const stripComments = text => String(text ?? '').replace(/<!--[\s\S]*?-->/g, '');
 const stripFolds = text => text.replace(/<\/?details[^>]*>/gi, '').replace(/<summary>[\s\S]*?<\/summary>/gi, '');
 
@@ -515,7 +531,7 @@ export async function main(argv, env = process.env) {
     const file = options.session === 'auto' ? own() : options.session;
     if (!file || options.session === 'none' || !existsSync(file)) throw new Error('--answer needs a session transcript');
     const session = readSession(readFileSync(file, 'utf8'));
-    const ids = options.answer.split(',').map(id => id.trim()).filter(Boolean);
+    const ids = options.answer.split(',').map(id => id.trim().toUpperCase()).filter(Boolean);
     const parts = ids.slice(0, 3).map(id => renderAnswer(session, id));
     if (ids.length > 3) parts.push(`주의: 한 번에 세 개까지만 낸다. 내지 않은 것: ${ids.slice(3).join(', ')}`);
     return parts.join('\n\n');
