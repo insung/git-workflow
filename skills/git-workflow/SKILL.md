@@ -18,6 +18,7 @@ Issue의 요청·기준·계획 → 구현·테스트·커밋 → PR → 검토 
 | 대상 프로젝트 AGENTS.md의 워크플로우 선언 초기화·추가 요청 | [workflow-init](../workflow-init/SKILL.md) | 대상 경로·추가 전문·위치 제안, 명시적 승인 후 추가 |
 | 코드의 의도·맥락·변경 이유 또는 제안된 변경 영향의 명시 조사 요청 | [git-history](../git-history/SKILL.md) | 읽기 전용 설명; 영향 요청이면 현재 호출·설정·테스트와 유지 조건·검증안 |
 | 관리 세션의 하위 세션 보고 재검토, 목표 달성 판정과 진행 순서도 요청 | [goal-flowchart](../goal-flowchart/SKILL.md) | 저장소를 바꾸지 않는 보고; 판정·순서도·차단 요인·권장 순서. Issue 없는 작업 포함. 같은 세션의 이전 순서도는 세션 임시 기록으로 이어 그림 |
+| 한 Issue 와 이 세션의 지금 상태(하려던 것·끝난 것·남은 것, 정하고 바꾼 것, 답을 기다리는 제안) 요청 | [issue-status](../issue-status/SKILL.md) | 저장소를 바꾸지 않는 한 화면 보고. GitHub 실제 상태와 세션 기록으로 작성. Issue 없는 세션 포함 |
 | Issue 없음/부족 (경미한 예외는 [공통 기준](references/outcome-scope.md) 먼저 확인) | [issue-create](../issue-create/SKILL.md) | Issue, 의도·영향·달성 조건 |
 | Issue의 계획·작업 분해 | [issue-create](../issue-create/SKILL.md) | 담당·부모 Issue 본문 계획·필요한 sub-issue와 관계, 검증·배포 계획, 결정·승인 범위 |
 | 준비된 Issue 계획 또는 기존 plan·todo 구현 | [공통 구현 절차](references/implementation.md) | 코드·테스트·실제 결과·commit·PR 인계 |
@@ -53,5 +54,6 @@ Issue 작성만 또는 계획만 요청되면 구현으로 확대하지 않는�
 [공통 실행 경계](references/execution-boundaries.md)를 적용한다.
 제목은 [변경 표기](references/change-conventions.md), 기록은 [문체](references/writing-conventions.md)를 따른다.
 Issue/PR 분류와 진행 기록에는 [라벨](references/labels.md)과 [문서 링크](references/document-links.md)를 읽는다.
+사용자에게 결정을 물을 때는 [제안 형식](references/proposal-format.md)을 따른다. `**제안:**` 한 줄 아래에 「검토한 것」「판단」「선택하지 않으면」「다른 의견을 내면」 네 줄을 붙인다.
 
 [전체 흐름](../../README.ko.md#작동-방식), [로컬 파일럿](../../docs/examples/python-version-upgrade/local-pilot.md)을 참고한다.
