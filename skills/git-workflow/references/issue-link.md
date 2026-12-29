@@ -28,7 +28,7 @@ gh api --hostname HOST repos/OWNER/REPOSITORY/issues/NUMBER \
   --jq '{number, title, body, state, html_url, is_pr: has("pull_request")}'
 ```
 
-`is_pr`가 false인 실제 Issue의 본문을 읽고 의도·영향·달성 조건을 대조한다. 권한·네트워크 문제나 조회 실패 시 보류한다. 필요한 검토 근거는 승인된 docs 인계/검토 기록에 Issue URL·연결된 AC·검토 HEAD·판단으로 기록한다. 머지 직전 PR 본문과 Issue를 다시 읽으며 참조나 의도가 바뀌었으면 기존 검토의 적용 여부를 재확인한다.
+`is_pr`가 false인 실제 Issue의 본문을 읽고 의도·영향·달성 조건을 대조한다. 권한·네트워크 문제나 조회 실패 시 보류한다. 필요한 검토 근거(Issue URL·연결된 AC·검토 HEAD·판단)는 PR 검토 기록 또는 요청 범위의 대화에 기록한다. 머지 직전 PR 본문과 Issue를 다시 읽으며 참조나 의도가 바뀌었으면 기존 검토의 적용 여부를 재확인한다.
 
 GitHub Issues API가 PR도 반환하고 `pull_request` 키로 구분한다는 점은 [공식 API 문서](https://docs.github.com/en/rest/issues/issues#get-an-issue)에 따른다.
 
