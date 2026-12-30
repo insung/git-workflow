@@ -2,7 +2,7 @@
 
 > dmp.crawler 프로젝트 파이썬 버전 업그레이드가 필요해. issue-create와 plan-create로 준비하고 진행해줘.
 
-목표 버전·현재 버전·파일 경로·배포 환경은 미확인 상태로 둔다.
+목표 버전·현재 버전·파일 경로·배포 환경은 미확인 상태로 유지한다.
 
 ```mermaid
 flowchart TD

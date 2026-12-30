@@ -6,13 +6,13 @@
 
 git-workflow는 Issue 기반 변경을 위한 Codex·Claude Code 플러그인이다. 요청자가 원하는 결과를 Issue의 달성 조건으로 기록하고, Issue에 실행 계획을 작성하고, 그 ID를 구현·테스트·PR·검토에서 참조한다. 새 작업의 계획·설계는 Issue에 작성하고 독립 추적이 필요한 결과만 sub-issue로 나눈다. 각 단계는 기억에 의존한 요약 대신 이전 단계의 의도와 실제 결과를 읽는다.
 
-이 플러그인은 지시 모음이며 CI 서비스가 아니다. 한 chat에서 전체 흐름을 조정할 수 있다. 독립 검토 기준이나 입력을 작성·열람한 세션은 해당 변경을 구현하지 않으며 별도 구현 세션에 인계한다.
+이 플러그인은 지시 모음이며 CI 서비스가 아니다. 한 chat에서 전체 흐름을 조정할 수 있다. 숨긴 검증 기준이나 고정 입력을 작성·열람한 세션은 해당 변경을 구현하지 않으며 별도 구현 세션에 인계한다.
 
-같은 결과의 코드·테스트·문서·주석 보완은 하나의 작업(Issue·PR)으로 처리한다. [작업 단위와 완료 보고](skills/git-workflow/references/outcome-scope.md)는 경미한 정합성 보완의 Issue 없는 PR 조건, 실제 Issue 재사용, 단순 배경 링크, 차단 위험과 기존 예정/선택 개선의 구별 및 완료 뒤 탐색 종료를 정의한다. workflow-init은 채택 선언에 이 정본을 읽는 한 줄만 연결하며 기존 강제 규칙을 승인 없이 바꾸지 않는다.
+같은 결과의 코드·테스트·문서·주석 보완은 하나의 작업(Issue·PR)으로 처리한다. [작업 단위와 완료 보고](skills/git-workflow/references/outcome-scope.md)는 경미한 정합성 보완의 Issue 없는 PR 조건, 실제 Issue 재사용, 단순 배경 링크, 차단 위험과 기존 예정/선택 개선의 구별 및 완료 뒤 탐색 종료를 정의한다. workflow-init이 제안하는 채택 선언에는 이 정본을 읽으라는 줄이 한 줄 들어 있으며, workflow-init은 기존 강제 규칙을 승인 없이 바꾸지 않는다.
 
 ## 왜 쓰는가
 
-- **의도와 근거가 이어진다** — Issue의 달성 조건 ID를 본문 계획, 테스트 사례, PR 결과와 검토가 참조한다.
+- **의도와 근거가 연결된다** — Issue의 달성 조건 ID를 본문 계획, 테스트 사례, PR 결과와 검토가 참조한다.
 - **검토 단계에서 테스트 누락을 교차 확인한다** — pr-review는 달성 조건의 시나리오마다 구현과 assertion을 대응시키고, 테스트가 없는 시나리오를 보고한다.
 - **위험한 단계마다 승인이 따로 있다** — 커밋·push·PR·머지·배포·릴리즈는 각각 다른 행동이며, 한 승인이 다른 행동이나 새 HEAD에 적용되지 않는다.
 - **대상 저장소가 같은 양식을 쓴다** — workflow-init이 스킬이 요구하는 항목을 포함한 Issue·PR 템플릿을 설치한다.
@@ -49,7 +49,7 @@ git-workflow는 Issue 기반 변경을 위한 Codex·Claude Code 플러그인이
 
 커밋 범위 결정과 커밋 실행은 commit-rule, 전략 초기화는 workflow-init, 릴리즈는 git-release에 요청한다. 일반 브랜치·PR·hotfix 작업은 [프로젝트 정책](skills/git-workflow/references/project-branch-policy.md)을 읽고 따른다. 각 요청이 다른 행동까지 자동 승인하지 않는다. 아래 스킬 표에서 정본 규칙을 읽는다.
 
-Issue는 원문·동작 차이·영향·제약·AC·계획·필수 참고 링크, PR은 실제 결과·검증·배포 상태의 진입점이다. 새 작업은 별도 plan/task/handoff/review 파일 없이 진행한다. 공통 설계는 부모 Issue, 독립 추적이 필요한 결과는 sub-issue에 기록한다. 독립 검토 입력은 구현자에게 전달하지 않는다. [문서 역할과 인계](skills/git-workflow/references/document-links.md)를 참조한다.
+Issue는 원문·동작 차이·영향·제약·AC·계획·필수 참고 링크, PR은 실제 결과·검증·배포 상태의 진입점이다. 새 작업은 별도 plan/task/handoff/review 파일 없이 진행한다. 공통 설계는 부모 Issue, 독립 추적이 필요한 결과는 sub-issue에 기록한다. 숨긴 검증 기준과 고정 입력은 구현자에게 전달하지 않는다. [문서 역할과 인계](skills/git-workflow/references/document-links.md)를 참조한다.
 
 Issue 기반 커밋은 [Refs 푸터](skills/commit-rule/references/commit-message.md#issue-출처-refs)로 실제 Issue를 연결한다. 코드에서 시작할 때는 [커밋 → Issue의 원문·판단 → PR의 실제 결과](skills/git-workflow/references/document-links.md#커밋에서-출발하는-읽기-순서)를 읽는다. Squash를 사용하면 [최종 메시지의 Refs](skills/pr-merge/SKILL.md#squash-최종-메시지)를 확인한다.
 
@@ -60,7 +60,7 @@ flowchart TD
     A[요청] --> B[issue-create: 달성 조건을 포함한 Issue]
     B --> C[issue-create: Issue 계획·필요한 sub-issue]
     C --> D[git-workflow: 단계별 구현·테스트·기록·커밋]
-    A -->|경미한 정합성 예외: 요청 근거와 검증| D
+    A -->|경미한 정합성 보완 예외: 요청 근거와 검증| D
     D --> E[pr-request: 실제 결과와 PR]
     E --> F[pr-review: 의도·구현·테스트 교차 확인]
     F -->|fail 또는 근거 부족| D
@@ -73,7 +73,7 @@ flowchart TD
 
 PR은 [Refs를 기본 연결](skills/git-workflow/references/issue-link.md#참조와-종료)로 쓰고, 머지 시 자동 종료를 사용자가 명시 요청한 경우만 예외로 허용한다. issue-close는 「진행 상황」·계획·AC·남은 조치를 근거에 맞게 갱신하고 저장·조회한 뒤 결과 댓글을 게시·확인하고 승인된 종료를 실행한다. 이미 자동 종료된 Issue도 본문과 결과를 보완한다.
 
-pr-merge는 머지 직후 머지된 PR의 원격 head를 삭제하고 worktree를 제거한다. Issue 종료 여부와 관계없으며 원격·로컬 브랜치·worktree 결과를 각각 보고한다. issue-close는 원격 head를 삭제하지 않고 남은 대상을 보고하며, 근거로 충족된 task 항목을 승인 없이 체크한다. dirty·공유·잠금·보호·검토 후 작업은 보존하고 Codex 관리 worktree는 관리 기능으로 아카이브한다. [정리 정책](skills/pr-merge/references/post-merge-cleanup.md)을 적용한다. 종료 코멘트는 설치된 issue-close가 담당하며 없으면 로컬 handoff 파일에 기록한다. 후속 보완은 [공통 작업 단위·예외 기준](skills/git-workflow/references/outcome-scope.md)을 먼저 적용하고 실제 관련 Issue를 재사용하며 독립 추적이 필요한 새 결과만 분리를 제안한다.
+pr-merge는 머지 직후 머지된 PR의 원격 head를 삭제하고 worktree를 제거한다. Issue 종료 여부와 관계없으며 원격·로컬 브랜치·worktree 결과를 각각 보고한다. issue-close는 원격 head를 삭제하지 않고 남은 대상을 보고하며, 본문의 체크박스 항목(AC 등) 중 근거로 충족된 항목을 승인 없이 체크한다. 확인 사례(TC)는 구현하지 않은 쪽의 「충족」 판정이 있을 때만 체크한다. dirty·공유·잠금·보호·검토 후 작업은 보존하고 Codex 관리 worktree는 관리 기능으로 아카이브한다. [정리 정책](skills/pr-merge/references/post-merge-cleanup.md)을 적용한다. 종료 코멘트는 설치된 issue-close가 담당한다. issue-close가 설치되지 않았으면 pr-merge가 같은 근거와 게시 권한 상태를 대화 또는 작업용 임시 인계에 기록하며, 저장소에 handoff 파일을 만들지 않는다. 후속 보완은 [공통 작업 단위·예외 기준](skills/git-workflow/references/outcome-scope.md)을 먼저 적용하고 실제 관련 Issue를 재사용하며 독립 추적이 필요한 새 결과만 분리를 제안한다.
 
 “왜 이렇게 구현했는지 알려줘”, “이 코드의 의도를 알려줘”, “맥락을 알고싶어”처럼 명시적으로 요청하면 [git-history](skills/git-history/SKILL.md)가 읽기 전용으로 설명한다. “바꾸면 어떤 영향이 있어?”는 현재 호출·설정·테스트의 예상 영향·유지 조건·검증안을 추가한다. 일반 수정·승인된 Issue 구현 전체의 자동 필수 단계는 아니다. Refs나 Workflow 양식이 없어도 근거를 찾으며 추정·접근 제한을 구별한다. [사용 설명과 흐름](docs/guides/code-context-investigation.md), [대표 예시](docs/examples/code-context-investigation/README.md)를 참고한다.
 
@@ -90,9 +90,9 @@ pr-merge는 머지 직후 머지된 PR의 원격 head를 삭제하고 worktree�
 | [commit-rule](skills/commit-rule/SKILL.md) | 주제별 커밋과 커밋 메시지 작성 |
 | [git-release](skills/git-release/SKILL.md) | 릴리즈 노트·태그·GitHub Release 준비 |
 | [git-history](skills/git-history/SKILL.md) | 명시 요청으로 코드 의도·맥락·변경 이유와 제안된 변경 영향을 읽기 전용 조사 |
-| [goal-flowchart](skills/goal-flowchart/SKILL.md) | 관리 세션이 하위 세션 보고를 원본 데이터로 재확인해 목표 달성 여부를 판정하고, 한 작업과 남은 작업을 순서도로 보고. 목표 하나에 여러 Issue·저장소·세션이 관련될 때 쓰며 Issue 가 없는 작업도 포함. 같은 세션에서 다시 부르면 이전 순서도를 이어 그리고 달라진 점과 이전 시점을 보여 줌 |
+| [goal-flowchart](skills/goal-flowchart/SKILL.md) | 관리 세션이 하위 세션 보고를 원본 데이터로 재확인해 목표 달성 여부를 판정하고, 한 작업과 남은 작업을 순서도로 보고. 목표 하나에 여러 Issue·저장소·세션이 관련될 때 쓰며 Issue 가 없는 작업도 포함. 같은 세션에서 다시 호출하면 이전 순서도에 이어서 그리고 달라진 점과 이전 시점을 보여 줌 |
 
-새 작업은 Issue·PR 본문에 계획·상세 설계·결과·검토를 기록하고 plan/task/handoff/review 파일을 만들지 않는다. 기본은 하나의 Issue다. [분리 기준](skills/issue-create/references/plan.md#sub-issue-분리-판단)의 독립 완료·검증과 별도 추적 필요가 모두 있을 때만 AI가 sub-issue를 제안한다. 복잡함·단계·파일·기존 task 수만으로 나누지 않는다. [관계 생성·확인](skills/issue-create/references/sub-issues.md)과 [증거 수명·기존 기록 보존](skills/git-workflow/references/document-links.md)을 따른다. [단일·독립 결과 예시](docs/examples/issue-centered-records/README.md)를 참조한다. [공개 기준이 충분하면 별도 입력 없이 진행](skills/git-workflow/references/execution-boundaries.md#검증-준비)하며, 필요한 숨긴 검증 입력만 구현 전 고정하고 [리뷰 전용 위치](skills/git-workflow/references/review-criteria.md#보관-위치)에 유지한다.
+새 작업은 Issue·PR 본문에 계획·상세 설계·결과·검토를 기록하고 plan/task/handoff/review 파일을 만들지 않는다. 기본은 하나의 Issue다. [분리 기준](skills/issue-create/references/plan.md#sub-issue-분리-판단)의 독립 완료·검증과 별도 추적 필요가 모두 있을 때만 AI가 sub-issue를 제안한다. 복잡함·단계·파일·기존 task 수만으로 나누지 않는다. [관계 생성·확인](skills/issue-create/references/sub-issues.md)과 [증거 수명·기존 기록 보존](skills/git-workflow/references/document-links.md)을 따른다. [단일·독립 결과 예시](docs/examples/issue-centered-records/README.md)를 참조한다. [공개 기준이 충분하면 별도 입력 없이 진행](skills/git-workflow/references/execution-boundaries.md#검증-준비)하며, 필요한 숨긴 검증 기준과 고정 입력만 구현 전에 확정하고 [리뷰 전용 위치](skills/git-workflow/references/review-criteria.md#보관-위치)에 유지한다.
 
 PR과 연결 Issue의 코멘트를 확인·처리·회신할 때는 [pr-comment-check](skills/pr-comment-check/SKILL.md)를 사용한다. pr-review·pr-merge도 같은 [조회·반영 확인 절차](skills/git-workflow/references/pr-comment-check.md)를 재사용한다. COMMENTED·resolved·outdated는 반영 근거가 아니며, 처리·회신을 요청한 작업은 승인된 구현·회신까지 진행하고 적용 결과를 보고한다. 내용만 확인하는 요청은 읽기로 제한하며, 처리·회신도 스레드 resolve·머지 승인이 아니다. PENDING 리뷰는 보고만 하고 Submit 후 처리하며, 이미 게시된 PR·Issue 일반 댓글에는 별도 Submit을 요구하지 않는다.
 
@@ -114,7 +114,7 @@ PR과 연결 Issue의 코멘트를 확인·처리·회신할 때는 [pr-comment-
 
 ## 마일스톤 운영
 
-[workflow-init](skills/workflow-init/SKILL.md)의 여섯 번째 선택 항목으로 버전별 작업 범위를 설정한다. 저장소 기존 규칙을 우선하며, 없으면 태그와 같은 `vX.Y.Z` 이름·Issue 중심 연결·합의된 기한만 설정하는 안을 제시한다. 목표 버전이 정해진 Issue는 생성 시 연결하고, 미정이면 비워 둔다. 초기화 미선택 시 관련 파일·마일스톤을 변경하지 않는다.
+[workflow-init](skills/workflow-init/SKILL.md)의 여섯 번째 선택 항목으로 버전별 작업 범위를 설정한다. 저장소 기존 규칙을 우선하며, 없으면 태그와 같은 `vX.Y.Z` 이름·Issue 중심 연결·합의된 기한만 설정하는 안을 제시한다. 목표 버전이 결정된 Issue는 생성 시 연결하고, 미정이면 마일스톤을 연결하지 않는다. 초기화 미선택 시 관련 파일·마일스톤을 변경하지 않는다.
 
 [git-release](skills/git-release/SKILL.md)는 확정 범위의 모든 Issue 완료·마일스톤 100%를 발행 준비 조건으로 확인하고 실제 태그 포함과 검증을 대조한다. 미완료 필수 작업은 발행을 보류하고 연기 가능한 작업은 사용자 결정 후 차기 마일스톤으로 이월한다. 이미 머지된 코드는 마일스톤 이동만으로 릴리즈에서 제외되지 않는다. 100%와 Release 발행 완료는 구분하며, 발행 승인 요청에서 마일스톤 종료 여부를 별도 항목으로 함께 묻는다. 발행 확인과 종료 승인 후 마일스톤을 닫고, 종료 승인이 없으면 열린 마일스톤과 「마일스톤 종료 승인 대기」를 다음 행동으로 보고한다. [공통 절차](skills/git-workflow/references/milestones.md)를 따른다.
 
@@ -122,14 +122,14 @@ PR과 연결 Issue의 코멘트를 확인·처리·회신할 때는 [pr-comment-
 
 | 용어 | 뜻 |
 | --- | --- |
-| 정본 | 같은 규칙을 한 곳에만 쓰는 기준 문서. 다른 문서는 링크만 둔다 |
+| 정본 | 같은 규칙이나 자산을 한 곳에만 쓰는 기준 문서·파일. 다른 문서는 링크만 작성한다. 템플릿·라벨·release.yml 은 workflow-init 의 `assets/` 파일이 정본이고, 대상 저장소의 정책 문서는 그 저장소의 정본이다 |
 | 달성 조건(AC) | 사용자가 승인하는 완료 결과. 요청자가 예/아니오로 답할 질문으로 쓴다. 예: 「비밀번호를 3회 틀리면 5분 동안 로그인할 수 없는가?」 |
 | 확인 사례(TC) | AC를 무엇으로 어떻게 확인할지 AI가 구현 전에 쓰는 사례와 테스트 종류. 승인 대상이 아니다. 예: 「4분 59초에는 거부, 5분에는 허용 — 유닛」 |
 | 숨긴 검증 기준 | 구현 결과를 보기 전에 고정하고 구현 세션에는 보여 주지 않는 검증 기준. 머신러닝의 held-out 평가셋과 같은 목적 |
-| 고정 입력 | 숨긴 검증 기준과 함께 미리 고정한 테스트 사례(fixture) |
+| 고정 입력 | 숨긴 검증 기준과 함께 미리 고정한 테스트 사례(fixture). 채택 선언의 「검증 입력」도 이 고정 입력을 말한다 |
 | 인계 | 다음 단계나 다른 세션에 넘기는 작업 정보(handoff) |
 | 판정 | 기준과 결과를 비교한 결론(pass·warn·fail·human-review 등) |
-| 대조 | 두 자료를 나란히 놓고 일치하는지 확인하는 일 |
+| 대조 | 두 자료를 비교해 일치하는지 확인하는 일 |
 | 조회 미완료 | API 조회가 오류로 끝나 결과를 모르는 상태. 「없음」과 구별한다 |
 | 재조회(read-back) | GitHub 에 댓글·본문을 작성한 다음 API 로 다시 조회해 저장된 내용을 확인하는 일 |
 
@@ -157,7 +157,7 @@ codex plugin add git-workflow@git-workflow
 
 branch-strategy 스킬은 제거되었다. 이전 스킬 호출은 전략 기록이라면 workflow-init의 브랜치 전략 항목, 실제 브랜치 작업이라면 일반 요청과 공통 정책 읽기로 전환한다. 기존 프로젝트 정책 문서는 보존한다.
 
-브랜치 전략도 독립 선택 항목이다. 기존 관행을 먼저 확인하고 GitHub Flow·Trunk·Release Flow·Gitflow·기존 dev/prod 후보에서 필요한 전략을 제안한다. 승인한 단일 프로젝트 문서에 기록하고 AGENTS.md에는 최소 읽기 연결을 제안한다. README 기존 내용 수정은 별도 승인하며, 적용 직전 파일이 바뀌면 재승인한다. 문서 생성만으로 AI 준수를 보장하지 않으며 일반 브랜치·PR·hotfix 요청으로 검증한다. [전략 초기화](skills/workflow-init/references/branch-policy.md)와 [후보·공식 출처](skills/workflow-init/references/branch-options.md)를 참고한다.
+브랜치 전략도 독립 선택 항목이다. 기존 관행을 먼저 확인하고 GitHub Flow·Trunk·Release Flow·Gitflow·기존 dev/prod 후보에서 필요한 전략을 제안한다. 승인한 단일 프로젝트 문서에 기록하고 AGENTS.md에는 최소 읽기 연결을 제안한다. README 기존 내용 수정은 별도 승인하며, 적용 직전 파일이 바뀌면 재승인한다. 문서 생성만으로 AI 준수를 보장하지 않으며, 일반 브랜치·PR·hotfix 요청이 정책을 읽고 적용하는지를 실제 브랜치·PR 생성 없이 확인한다. [전략 초기화](skills/workflow-init/references/branch-policy.md)와 [후보·공식 출처](skills/workflow-init/references/branch-options.md)를 참고한다.
 
 에이전트에게 GitHub 템플릿 설치를 요청한다. 예: 「이 저장소에 git-workflow의 Issue·PR 템플릿을 설치해줘」. workflow-init의 템플릿 설치·갱신 항목을 선택하거나 템플릿 설치·갱신을 명시적으로 요청하면 없는 파일은 설치하고 기존 내용은 정본 전체로 교체한다. 기존 내용 보존이나 차이 확인만 요청한 경우에는 교체하지 않는다. 기존 파일명·경로를 유지하며 같은 내용이면 다시 쓰지 않는다. 로컬 작업공간을 지정하면 설치본 대신 그 소스의 정본을 사용한다.
 
@@ -170,7 +170,7 @@ branch-strategy 스킬은 제거되었다. 이전 스킬 호출은 전략 기록
 ```text
 skills/
 ├── git-history/       코드 변경 맥락 조사와 Git·GitHub 탐색
-├── goal-flowchart/    여러 세션에 걸친 목표 재검토와 진행 순서도
+├── goal-flowchart/    여러 세션으로 나뉜 작업의 목표 재검토와 진행 순서도
 ├── git-workflow/      라우터, 실행 경계, 표기·문체, 라벨, 문서 링크
 ├── issue-create/      Issue 본문 규칙
 ├── pr-request/         PR 규칙
@@ -202,7 +202,7 @@ git-history의 Git 그래프·오프라인 GitHub 사례와 변경 전·후 결�
 
 ## 예제
 
-[문서 개선 전후](docs/examples/readable-records/README.md)는 의미를 보존하며 결론과 다음 행동을 쉽게 찾는 편집 예시다. [상위·하위 Issue 설계 전후](docs/examples/parent-sub-issue-design/README.md)는 영향 범위·DB·엔드포인트 설계를 표로 쓰고 상세를 하위 Issue 에 두는 예시다.
+[문서 개선 전후](docs/examples/readable-records/README.md)는 의미를 보존하며 결론과 다음 행동을 쉽게 찾는 편집 예시다. [상위·하위 Issue 설계 전후](docs/examples/parent-sub-issue-design/README.md)는 영향 범위·DB·엔드포인트 설계를 표로 쓰고 상세를 하위 Issue 에 작성하는 예시다.
 
 [예제](docs/examples/README.md)는 템플릿 항목을 작성한 문서 세트와 흐름을 보여준다.
 
@@ -211,7 +211,7 @@ git-history의 Git 그래프·오프라인 GitHub 사례와 변경 전·후 결�
 | [코드 의도·변경 영향 조사](docs/examples/code-context-investigation/README.md) | 의도 설명·현재 영향·승인된 구현 인계 구별 |
 | [Issue 중심 기록](docs/examples/issue-centered-records/README.md) | 별도 작업 파일 없이 요청·계획·실제 결과 연결 |
 | [git-workflow v0.3.0 개선 (실제 사례)](docs/examples/git-workflow-v0.3.0/README.md) | 리뷰, Issue, 계획과 코멘트, 검토 기준 고정, 구현 세션 분리, 독립 검토, 머지와 릴리즈 |
-| [파이썬 버전 업그레이드](docs/examples/python-version-upgrade/README.md) | Issue, plan, 단계별 todo, 구현 인계, PR, 검토 |
+| [파이썬 버전 업그레이드](docs/examples/python-version-upgrade/README.md) | 이전 방식(별도 plan·todo 파일) 사례: Issue, plan, 단계별 todo, 구현 인계, PR, 검토 |
 | [기존 Issue 재개](docs/examples/resume-existing-issue/README.md) | 다른 세션의 작업을 문서에서 이어받음 |
 | [리뷰 보완](docs/examples/review-rework/README.md) | 검토 지적 수정과 새 HEAD 검토 |
 | [크롤러 시작 장애 hotfix](docs/examples/crawler-startup-hotfix/README.md) | prod에서 수정하고 dev에 역반영 |
@@ -222,6 +222,6 @@ git-history의 Git 그래프·오프라인 GitHub 사례와 변경 전·후 결�
 
 [MIT](LICENSE)
 
-사용자는 원하는 결과를 요청하면 된다. issue-create는 Issue·계획·작업 분해를, git-workflow는 승인된 구현·검증·결과 인계를 담당한다. plan-create·task-implement 호출 스킬은 제거한다.
+사용자는 원하는 결과를 요청하면 된다. issue-create는 Issue·계획·작업 분해를, git-workflow는 승인된 구현·검증·결과 인계를 담당한다. plan-create·task-implement 스킬은 제거되었다. 그 요청은 issue-create·git-workflow로 한다.
 
 Issue 제목은 `[Issue] <작업 목표>`, PR 제목은 `[PR] <실제 변경>`으로 구별한다. 커밋의 `type(scope)` 표기는 유지한다. AI 댓글·답글은 첫 줄에 회신 유형과 실제 작성 AI를 강조하고 저장 본문을 대조한다. [제목 규칙](skills/git-workflow/references/change-conventions.md)과 [AI 표기](skills/git-workflow/references/document-links.md#ai-작성-표기)를 따른다.

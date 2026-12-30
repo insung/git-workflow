@@ -40,6 +40,8 @@ auto-merge 등록·merge queue 진입·exit 0·응답 미확인은 정리 시작
 | 로컬 branch | worktree 제거 후 보존된 checkout에서 `git branch -d -- <작업branch>` | `git show-ref --verify refs/heads/<작업branch>`의 ref 부재 확인. 조회가 오류로 끝나면 '없음'으로 판단하지 않음 |
 | 원격 head | 정확한 head remote에서 현재 OID가 고정 OID인지 재조회 후 `git push --force-with-lease=refs/heads/<head>:<고정OID> <headRemote> :refs/heads/<head>` | `git ls-remote --heads <headRemote> refs/heads/<head>` 조회 성공·빈 결과 확인 |
 
+「Codex 관리 worktree」는 Codex 가 만들고 관리하는 worktree 이다. `list_artifacts`·`archive_worktree` 는 Codex 의 관리 도구이고 identityKey 는 그 결과의 worktree 식별값이다.
+
 원격 명령의 lease는 동시 ref 갱신을 보존하는 조건부 삭제이며 force 삭제/보호 우회 허가가 아니다. 서버가 조건부 삭제를 지원하지 않으면 보류한다. remote·branch 입력은 검증하고 shell 인자로 안전하게 인용한다. 실행 순서는 대상 사이 의존 관계에 따라 결정하되 local branch보다 worktree를 먼저 처리한다. 하나가 실패하면 종속 삭제를 멈추고 나머지를 각각 보류/미확인으로 기록한다.
 
 | 개별 결과 | 근거 |

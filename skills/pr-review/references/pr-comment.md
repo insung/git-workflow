@@ -32,7 +32,7 @@ PR 검토 댓글 본문은 다음 세 절로 쓴다.
 - <보완·재검토·미실행; 없으면 없음>
 ```
 
-「진행 요약」에는 다음 내용을 작성한다. 최초·재검토는 Issue 본문의 **모든 AC ID**를 빠짐없이 요약한다. 증거 부족·미실행은 미확인으로 적으며 완료로 바꾸지 않는다.
+「진행 요약」에는 다음 내용을 작성한다. 최초·재검토는 Issue 본문의 **모든 AC ID**를 빠짐없이 요약한다. 증거 부족·미실행은 미검증으로 적으며 완료로 바꾸지 않는다.
 
 ```markdown
 - 기록 종류: <최초 검토 / 재검토 / 머지 직전 확인>
@@ -43,7 +43,7 @@ PR 검토 댓글 본문은 다음 세 절로 쓴다.
 
 | AC | 결과 요약 | 근거 |
 | --- | --- | --- |
-| <Issue의 모든 AC ID> | <충족·미충족·미확인과 핵심 이유> | <확인된 고정 링크 또는 링크 대기/접근 제한> |
+| <Issue의 모든 AC ID> | <충족·충족(배포 뒤 확인 대기)·미충족·미검증과 핵심 이유. 검토 양식의 테스트 누락·구현 누락은 미충족으로 쓴다> | <확인된 고정 링크 또는 링크 대기/접근 제한> |
 
 - warn: <머지를 차단하지 않는 위험; 없으면 없음>
 - 검토 결과는 사용자 머지 승인이 아니다.
@@ -82,7 +82,7 @@ PR 검토 댓글 본문은 다음 세 절로 쓴다.
 gh api graphql -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,classifier:OUTDATED}){minimizedComment{isMinimized minimizedReason}}}' -f id=<이전 댓글의 node_id>
 ```
 
-- 응답의 `isMinimized`가 `true`인지 확인한다. 실패하면 새 댓글은 그대로 두고, 접지 못한 댓글의 URL 을 보고한다. 이 실패로 검토 결과를 바꾸지 않는다.
+- 응답의 `isMinimized`가 `true`인지 확인한다. 실패하면 새 댓글은 유지하고, 접지 못한 댓글의 URL 을 보고한다. 이 실패로 검토 결과를 바꾸지 않는다.
 - 머지 직전 확인 댓글을 게시할 때는 검토 댓글을 접지 않는다. 그 댓글이 연결하는 검토 댓글이 지금 유효한 판정이다.
 - 과거 PR 의 댓글을 일괄로 접지 않는다. 이번 재검토 댓글을 게시한 PR 에서만 접는다.
 
@@ -98,7 +98,7 @@ gh api graphql -f query='mutation($id:ID!){minimizeComment(input:{subjectId:$id,
 | `body` | 위 「PR 전용 내용」 요약(모든 AC ID)과 「줄 없는 지적」 |
 | `comments[]` | 판정이 fail·warn·human-review인 지적 중 PR diff 안의 줄에 줄 코멘트로 게시할 수 있는 것. pass는 요약 표에만 기록함 |
 
-- `comments[]` 항목은 검토 결과 지적의 「구현 위치」 값으로 만든다. `path`는 저장소 루트 기준 파일 경로, `line`은 끝 줄이다. `side`는 추가·유지 줄이면 `RIGHT`(검토 HEAD 줄 번호), 삭제된 줄이면 `LEFT`(base 줄 번호)다. 여러 줄이면 `start_line`과 `start_side`에 시작 줄을 쓴다.
+- `comments[]` 항목은 [검토 양식](review.md)의 지적에 쓴 위치(`path:line`) 값으로 만든다. `path`는 저장소 루트 기준 파일 경로, `line`은 끝 줄이다. `side`는 추가·유지 줄이면 `RIGHT`(검토 HEAD 줄 번호), 삭제된 줄이면 `LEFT`(base 줄 번호)다. 여러 줄이면 `start_line`과 `start_side`에 시작 줄을 쓴다.
 - 작성 요청 전에 항목마다 검토 HEAD의 PR diff 안 줄인지 대조한다. GitHub는 diff 밖 줄이 하나라도 있으면 Review 전체를 422로 거부한다.
 - 줄 코멘트 본문은 지적 하나만 포함한다. AC ID·판정·근거를 적는다.
 - diff 밖의 지적과 줄이 없는 지적(테스트 누락, 누락된 작업)은 `body`의 「줄 없는 지적」에 같은 형식으로 쓴다. 없으면 없음으로 쓴다.
@@ -140,6 +140,6 @@ gh api --hostname HOST --method GET --paginate repos/OWNER/REPO/pulls/PR/reviews
 - 상태: 독립 검토 warn([검토 결과](https://github.com/owner/repo/pull/74#issuecomment-1)) · HEAD `abc1234` · <남은 일 한 구절>
 ```
 
-[받은 판정](../../git-workflow/references/execution-boundaries.md#받은-판정)을 기록한 결과이면 첫 값을 `독립 검토` 대신 `받은 판정`으로 쓴다.
+예시의 `warn` 은 실제 전체 결과(pass·warn·fail·human-review)로 바꾼다. [받은 판정](../../git-workflow/references/execution-boundaries.md#받은-판정)을 기록한 결과이면 첫 값을 `독립 검토` 대신 `받은 판정`으로 쓴다.
 
 예시의 Codex는 실제 작성 도구로 바꾼다.
